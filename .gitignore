@@ -1,0 +1,20 @@
+# Personal / runtime folders (never commit)
+data/
+runs/
+backups/
+app/sprites/
+app/fonts/
+app/pokedex.json
+start-hidden.vbs
+*.zip
+
+# Game files and tools are never included
+games/*
+!games/PUT YOUR GAMES HERE.txt
+tools/*
+!tools/README.txt
+!tools/apply-ups.js
+
+# Internal build helpers (only the zip builder is shared)
+build/*
+!build/make-zip.ps1

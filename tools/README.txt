@@ -1,0 +1,1 @@
+Optional tools go here. For randomizer runs, unzip the Universal Pokemon Randomizer ZX into this folder (so you have tools\PokeRandoZX\PokeRandoZX.jar). apply-ups.js patches a .ups ROM-hack patch: node apply-ups.js <rom> <patch.ups> <output>.

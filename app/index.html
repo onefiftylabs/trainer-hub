@@ -1,0 +1,1561 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trainer Hub</title>
+<link rel="icon" type="image/png" href="/sprites/poke-ball.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Luckiest+Guy&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'PokemonSolid';src:url('/fonts/PokemonSolid.ttf') format('truetype');font-display:swap}
+:root{
+  /* skin colors (Classic Pokédex). Skins override these from JS. */
+  --red:#dc0a2d; --red2:#b8061f; --red3:#7a0414; --hi:#ff6b83; --btn:#dc0a2d; --btn3:#7a0414;
+  --onshell:#fdfdfd; --onshell2:#ffd1d9; --accent:#ffcb05; --blue:#30a7d7; --page:#3b1b22;
+  --logo-fill:#ffcb05; --logo-stroke:#3c5aa6; --logo-shadow:#1f3a7a;
+  --screen:#eef2ec; --screen2:#e3ebe0;
+  /* fixed */
+  --white:#fdfdfd; --ink:#16161a; --muted:#4d5361; --yellow:#ffcb05; --green:#4dad5b;
+  --pix:'Press Start 2P',monospace; --sans:'Nunito',system-ui,sans-serif; --logo:'PokemonSolid','Luckiest Guy','Nunito',sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:var(--sans);font-size:16px;color:var(--ink);background:#141418;background-image:radial-gradient(circle at 50% -10%,var(--page) 0,#141418 62%);background-attachment:fixed;overflow-x:hidden;transition:background .4s}
+img.px{image-rendering:pixelated}
+img.px[src*="/ani/"]{image-rendering:auto}
+button{font-family:inherit}
+
+/* ===================== DEVICE ===================== */
+.dex{max-width:1180px;margin:22px auto 30px;padding:0 14px}
+.shell{background:linear-gradient(160deg,var(--hi) -30%,var(--red) 30%,var(--red2) 100%);border:5px solid var(--ink);border-radius:28px 28px 22px 22px;box-shadow:inset 0 3px 0 color-mix(in srgb,var(--hi) 70%,transparent),inset 0 -6px 0 var(--red3),0 14px 0 color-mix(in srgb,var(--red3) 60%,#000),0 30px 60px #000c;position:relative;transition:background .4s}
+.shell::before{content:"";position:absolute;inset:0 0 auto 0;height:120px;border-radius:24px 24px 0 0;background:linear-gradient(#ffffff26,#fff0);pointer-events:none}
+.hinge{display:flex;align-items:center;gap:18px;padding:18px 24px 26px;position:relative}
+.hinge::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22px;background:var(--red2);clip-path:polygon(0 100%,0 0,40% 0,46% 100%);border-top:5px solid var(--ink)}
+.hinge::before{content:"";position:absolute;left:46%;right:0;bottom:0;border-bottom:5px solid var(--ink)}
+.lens{width:88px;height:88px;border-radius:50%;background:var(--white);border:5px solid var(--ink);display:grid;place-items:center;flex:none;box-shadow:0 4px 0 #0003;position:relative}
+.lens i{width:64px;height:64px;border-radius:50%;border:4px solid var(--ink);background:radial-gradient(circle at 34% 30%,#ffffffee 0 10%,color-mix(in srgb,var(--blue) 45%,#fff) 22%,var(--blue) 48%,color-mix(in srgb,var(--blue) 50%,#000) 100%);animation:lens 4s ease-in-out infinite}
+.lens .emb{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--logo);font-size:34px;color:#fff;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;pointer-events:none}
+@keyframes lens{0%,100%{filter:brightness(1)}50%{filter:brightness(1.3) saturate(1.2)}}
+.leds{display:flex;gap:10px;align-self:flex-start;margin-top:6px}
+.leds b{width:18px;height:18px;border-radius:50%;border:3px solid var(--ink)}
+.leds b:nth-child(1){background:#ff3b3b}.leds b:nth-child(2){background:var(--yellow)}.leds b:nth-child(3){background:var(--green)}
+.leds.blink b{animation:led .9s steps(1) infinite}.leds.blink b:nth-child(2){animation-delay:.3s}.leds.blink b:nth-child(3){animation-delay:.6s}
+@keyframes led{50%{filter:brightness(.45)}}
+.brand{margin-left:auto;text-align:right;color:var(--onshell)}
+.brand h1{font-family:var(--logo);font-weight:400;font-size:clamp(30px,4.6vw,52px);margin:0;line-height:1.25;color:var(--logo-fill);-webkit-text-stroke:.09em var(--logo-stroke);paint-order:stroke fill;text-shadow:0 4px 0 var(--logo-shadow);letter-spacing:1px}
+.brand p{margin:6px 0 0;font-family:var(--pix);font-size:11px;color:var(--onshell2);line-height:1.5}
+
+/* Screen bezel */
+.bezel{margin:12px 22px 0;background:#e8e8e8;border:5px solid var(--ink);border-radius:14px 14px 14px 56px;padding:16px 22px 34px;position:relative;box-shadow:inset 0 -4px 0 #bdbdbd}
+.bezel .dots{position:absolute;top:6px;left:50%;transform:translateX(-50%);display:flex;gap:14px}
+.bezel .dots b{width:10px;height:10px;border-radius:50%;background:var(--btn);border:2px solid var(--ink)}
+.bezel .rled{position:absolute;bottom:9px;left:40px;width:16px;height:16px;border-radius:50%;background:var(--btn);border:3px solid var(--ink)}
+.bezel .grill{position:absolute;bottom:10px;right:28px;display:grid;gap:4px}
+.bezel .grill i{display:block;width:44px;height:3px;background:var(--ink);border-radius:2px}
+.screen{background:var(--screen);background-image:linear-gradient(var(--screen2) 1px,transparent 1px);background-size:100% 5px;border:4px solid var(--ink);border-radius:8px;min-height:560px;padding:22px;position:relative;overflow:hidden}
+
+/* Controls under screen */
+.controls{display:flex;align-items:center;gap:22px;padding:22px 30px 26px}
+.bigbtn{width:54px;height:54px;border-radius:50%;background:#2b2b31;border:4px solid var(--ink);box-shadow:inset 0 -4px 0 #0008;cursor:pointer}
+.pills{display:flex;gap:10px}
+.pills button{width:72px;height:14px;border-radius:8px;border:3px solid var(--ink);cursor:pointer}
+.pills button:first-child{background:#ff4a4a}.pills button:last-child{background:var(--blue)}
+.minis{display:flex;flex-direction:column;align-items:center;gap:10px;margin-left:8px}
+.minis .lcd{background:var(--green);border:3px solid var(--ink);border-radius:8px;padding:8px 12px;font-family:var(--pix);font-size:10px;color:#0b3d14;min-width:180px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dpad{margin-left:auto;width:96px;height:96px;position:relative}
+.dpad b{position:absolute;background:#2b2b31;border:4px solid var(--ink)}
+.dpad b:nth-child(1){left:31px;top:0;width:34px;height:96px;border-radius:6px}
+.dpad b:nth-child(2){top:31px;left:0;width:96px;height:34px;border-radius:6px}
+.dpad b:nth-child(3){left:35px;top:35px;width:26px;height:26px;border:none;background:#2b2b31;border-radius:50%;box-shadow:inset 0 0 0 3px #1c1c20}
+
+/* ===================== HOME ===================== */
+.view{display:none;animation:viewIn .35s ease-out}
+.view.on{display:block}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}}
+.hello{display:flex;align-items:center;gap:14px;background:linear-gradient(100deg,var(--ink) 60%,color-mix(in srgb,var(--red) 55%,var(--ink)));color:var(--white);border-radius:12px;padding:10px 18px;margin-bottom:20px;border:3px solid var(--ink);box-shadow:0 4px 0 #0003;min-height:78px}
+.hello img{width:60px;height:60px;object-fit:contain;flex:none}
+.hello h2{font-family:var(--pix);font-size:15px;margin:0;line-height:1.6}
+.hello h2 span{color:var(--accent)}
+.hello small{display:block;font-family:var(--sans);font-weight:800;font-size:15px;color:#cfd3dc;margin-top:2px}
+.hello .clock{margin-left:auto;font-family:var(--pix);font-size:13px;color:var(--green)}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px}
+.tile{position:relative;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 45%,#fff) 0,#fff 58%);border:4px solid var(--ink);border-radius:18px;padding:14px 14px 16px;cursor:pointer;text-align:left;box-shadow:0 6px 0 #0003;transition:transform .15s,box-shadow .15s;overflow:hidden}
+.tile::before{content:"";position:absolute;right:-40px;top:-40px;width:130px;height:130px;border-radius:50%;border:14px solid #0000000a;background:linear-gradient(#0000 calc(50% - 6px),#0000000a 0 calc(50% + 6px),#0000 0)}
+.tile:hover,.tile:focus-visible{transform:translateY(-5px);box-shadow:0 11px 0 #0003;outline:none}
+.tile:focus-visible{border-color:var(--blue)}
+.tile .no{font-family:var(--pix);font-size:10px;color:var(--muted);position:relative}
+.tile .orb{width:136px;height:136px;margin:6px auto 10px;border-radius:50%;display:grid;place-items:center;position:relative;border:4px solid var(--ink);background:radial-gradient(circle at 50% 40%,#fff 0 34%,var(--c) 100%);box-shadow:inset 0 -8px 0 #0000001a}
+.tile .orb::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:4px;background:var(--ink);opacity:.12}
+.tile .orb img{max-width:112px;max-height:112px;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 5px 0 #00000026)}
+.tile:hover .orb img{animation:hop .5s ease-in-out infinite alternate}
+@keyframes hop{to{transform:translateY(-8px)}}
+.tile h3{font-size:23px;font-weight:900;margin:0;position:relative}
+.tile p{margin:3px 0 12px;color:var(--muted);font-size:15px;font-weight:800;position:relative}
+.tile{display:flex;flex-direction:column;justify-content:flex-start}
+.types{display:flex;gap:6px;flex-wrap:wrap}.tile .types{margin-top:auto}
+.type{font-size:12px;font-weight:900;letter-spacing:.6px;padding:4px 10px;border-radius:7px;color:#fff;border:2px solid var(--ink);text-shadow:1px 1px 0 #0006}
+
+/* Parade */
+.parade{position:relative;height:74px;margin-top:22px;border-top:3px dashed #0002;overflow:hidden}
+.parade img{position:absolute;bottom:4px;width:60px;height:60px;animation:walk linear infinite}
+@keyframes walk{from{left:-70px}to{left:100%}}
+
+/* ===================== SECTIONS ===================== */
+.sechead{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.back{font-weight:900;font-size:15px;padding:10px 14px;border:3px solid var(--ink);border-radius:10px;background:var(--white);cursor:pointer;box-shadow:0 4px 0 #0003}
+.back:active{transform:translateY(3px);box-shadow:none}
+.sechead img{max-width:72px;max-height:72px;object-fit:contain}
+.sechead h2{font-family:var(--pix);font-size:17px;margin:0}
+.sechead .no{font-family:var(--pix);font-size:10px;color:var(--muted);display:block;margin-bottom:6px}
+h4.sub{font-family:var(--pix);font-size:12px;margin:24px 0 12px;color:var(--muted)}
+.subnav{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:14px;border-bottom:3px dashed #0002}
+.subnav button{display:flex;align-items:center;gap:8px;font-weight:900;font-size:16px;padding:6px 16px 6px 6px;border:3px solid var(--ink);border-radius:99px;background:var(--white);cursor:pointer;box-shadow:0 3px 0 #0003}
+.subnav button img{width:38px;height:38px;object-fit:contain}
+.subnav button.on{background:var(--btn);color:#fff;box-shadow:0 3px 0 var(--btn3)}
+.subnav button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.panel{display:none}.panel.on{display:block;animation:viewIn .3s ease-out}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{background:var(--white);border:3px solid var(--ink);border-radius:14px;padding:16px;box-shadow:0 5px 0 #0002;display:flex;flex-direction:column;gap:10px}
+.game{position:relative;overflow:hidden}
+.game .hero{display:flex;align-items:center;gap:12px;margin:-16px -16px 4px;padding:10px 16px;border-bottom:3px solid var(--ink);background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 50%,#fff));min-height:96px}
+.game .hero img{max-width:84px;max-height:84px;object-fit:contain;filter:drop-shadow(0 3px 0 #0003)}
+.game .hero h3{margin:0;font-size:21px;font-weight:900;color:#fff;text-shadow:2px 2px 0 var(--ink),-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink)}
+.meta{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:12px;font-weight:900;padding:3px 10px;border:2px solid var(--ink);border-radius:99px;background:#fff}
+.pill.gba{background:#e6dcff}.pill.ds{background:#d7f0ff}.pill.ok{background:#d6f5db}.pill.no{background:#ffe0e0}
+.tag{color:var(--muted);font-size:15px;font-weight:700;margin:0;line-height:1.45}
+.btn{font-family:var(--sans);font-weight:900;font-size:15px;letter-spacing:.6px;text-transform:uppercase;padding:12px 14px;border:3px solid var(--ink);border-radius:10px;background:var(--btn);color:#fff;cursor:pointer;box-shadow:0 4px 0 var(--btn3);transition:transform .05s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--btn3)}
+.btn.alt{background:var(--white);color:var(--ink);box-shadow:0 4px 0 #0004}
+.btn[disabled]{background:#bbb;box-shadow:0 4px 0 #777;cursor:not-allowed}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+.links a{font-size:14px;font-weight:800;color:var(--ink)}
+textarea,input,select{font-family:var(--sans);font-size:15px;font-weight:700;border:3px solid var(--ink);border-radius:8px;padding:9px;background:#fff;width:100%;color:var(--ink)}
+textarea{resize:vertical;min-height:58px}
+.linkcard{text-decoration:none;color:var(--ink);transition:transform .1s;flex-direction:row;align-items:center}
+.linkcard:hover{transform:translateY(-3px)}
+.linkcard img{width:48px;height:48px;object-fit:contain;flex:none}
+.linkcard strong{font-size:17px;display:block}.linkcard span{font-size:14px;color:var(--muted);font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.row>*{flex:1;min-width:120px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.stat{background:#fff;border:3px solid var(--ink);border-radius:10px;padding:8px 12px;font-weight:900;font-size:15px}
+table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:3px solid var(--ink);border-radius:10px;overflow:hidden}
+th,td{padding:9px;border-bottom:2px solid #e3e3e3;text-align:left;font-size:15px;font-weight:700}
+th{background:var(--ink);color:#fff;font-weight:900;font-size:13px;letter-spacing:.6px}
+td input,td select{padding:5px}
+.x{background:none;border:none;font-size:18px;cursor:pointer;color:var(--btn)}
+.wheelwrap{display:grid;grid-template-columns:minmax(260px,400px) 1fr;gap:24px;align-items:center}
+.wheel{position:relative;aspect-ratio:1;width:100%}
+.wheel canvas{width:100%;height:100%;transition:transform 4s cubic-bezier(.12,.8,.12,1)}
+.wheel .pin{position:absolute;top:-8px;left:50%;transform:translateX(-50%);border:16px solid transparent;border-top:28px solid var(--ink);z-index:2}
+.dialog{font-family:var(--pix);font-size:14px;line-height:2;background:var(--white);border:4px solid var(--ink);border-radius:10px;padding:16px 18px;min-height:96px;box-shadow:inset 0 0 0 4px #7fc4e8}
+.dialog small{display:block;font-family:var(--sans);font-size:17px;font-weight:800;line-height:1.4;margin-top:6px}
+
+/* Run builder */
+.builder{background:var(--white);border:4px solid var(--ink);border-radius:16px;padding:18px;box-shadow:0 6px 0 #0002}
+.bhead{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.bhead img{width:72px;height:72px;object-fit:contain}
+.bhead h3{font-family:var(--pix);font-size:15px;margin:0 0 8px}
+.bhead p{margin:0;color:var(--muted);font-weight:700;font-size:15px;line-height:1.5}
+.fld{display:flex;flex-direction:column;gap:5px;font-weight:900;font-size:14px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.presets button{display:flex;align-items:center;gap:6px;font-weight:900;font-size:15px;padding:5px 14px 5px 5px;border:3px solid var(--ink);border-radius:12px;background:#fff;cursor:pointer;box-shadow:0 3px 0 #0003}
+.presets button img{width:40px;height:40px;object-fit:contain}
+.presets button.on{background:var(--accent)}
+details.sec{border:3px solid var(--ink);border-radius:12px;margin-bottom:10px;background:var(--screen)}
+details.sec summary{display:flex;align-items:center;gap:10px;cursor:pointer;padding:6px 14px 6px 6px;font-weight:900;font-size:18px;list-style:none}
+details.sec summary::-webkit-details-marker{display:none}
+details.sec summary::after{content:"▼";margin-left:auto;font-size:12px;transition:transform .2s}
+details.sec[open] summary::after{transform:rotate(180deg)}
+details.sec summary img{width:44px;height:44px;object-fit:contain}
+details.sec summary small{font-size:13px;color:var(--muted);font-weight:700}
+details.sec summary .cnt{font-size:12px;background:var(--btn);color:#fff;border-radius:99px;padding:2px 9px;font-weight:900}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px 16px;padding:4px 14px 14px}
+.opt{display:flex;flex-direction:column;gap:5px;font-weight:800;font-size:15px}
+.opt select{padding:7px;font-size:15px}
+.chk{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;cursor:pointer;padding:4px 0}
+.chk input{width:22px;height:22px;accent-color:var(--btn);flex:none}
+.chk span{flex:0 1 auto}
+.opt .hint{font-weight:700;font-size:13px;color:var(--muted)}
+.range{display:flex;align-items:center;gap:8px}.range input{flex:1;accent-color:var(--btn);padding:0;border:none}.range b{min-width:48px;text-align:right}
+.createbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.createbar .tag{flex:1;min-width:200px}
+.btn.busy{background:#888;box-shadow:0 4px 0 #555;cursor:wait}
+.btn.busy::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;border:3px solid #fff;border-top-color:var(--btn);margin-right:8px;vertical-align:-2px;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;font-weight:900;padding:3px 9px;border-radius:99px;border:2px solid var(--ink);background:#eef}
+.chip.rule{background:#ffe2c6}
+.runcard details{border-top:2px dashed #0002;padding-top:8px}
+.runcard summary{cursor:pointer;font-weight:900;font-size:15px}
+.runcard .btnrow{display:flex;gap:8px;flex-wrap:wrap}.runcard .btnrow .btn{flex:1}
+.lab{display:flex;align-items:center;gap:6px}
+.rec{flex:none;display:inline-grid;place-items:center;width:21px;height:21px;border-radius:50%;background:var(--yellow);border:2px solid var(--ink);font-size:12px;line-height:1;color:var(--ink)}
+.recnote{background:#fff6cc;border:2px solid var(--ink);border-radius:8px;padding:6px 9px;margin:0 0 8px!important;font-size:14px!important}
+.legend{display:inline-flex;align-items:center;gap:4px;margin-left:6px}
+.info{flex:none;width:24px;height:24px;padding:0;border:none;background:none;cursor:pointer;border-radius:50%;display:inline-grid;place-items:center;transition:transform .15s}
+.info img{width:24px;height:24px}
+.info:hover,.info:focus-visible{transform:scale(1.25) rotate(-15deg);outline:none}
+.info:focus-visible{box-shadow:0 0 0 3px var(--blue)}
+#infoPop{position:absolute;z-index:60;display:none;background:var(--white);border:4px solid var(--ink);border-radius:12px;box-shadow:inset 0 0 0 3px #7fc4e8,0 8px 0 #0004;padding:10px 14px 12px}
+#infoPop.on{display:block;animation:pop .18s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.92)}}
+#infoPop .ph{display:flex;align-items:center;gap:8px;border-bottom:3px solid var(--btn);padding-bottom:6px;margin-bottom:8px}
+#infoPop .ph img{width:24px;height:24px}
+#infoPop .ph b{font-weight:900;font-size:17px;line-height:1.3;flex:1}
+#infoPop p{margin:0;font-weight:700;font-size:15px;line-height:1.55}
+.armed{background:#ffcb05!important;color:#16161a!important}
+.empty{padding:22px;text-align:center;font-weight:800;font-size:16px;color:var(--muted);background:var(--white);border:3px dashed #0003;border-radius:14px}
+
+/* Skins picker */
+.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.skin{position:relative;border:4px solid var(--ink);border-radius:14px;padding:10px 10px 12px;cursor:pointer;text-align:left;background:linear-gradient(160deg,var(--s1),var(--s2));color:var(--sfg);box-shadow:0 5px 0 #0003;transition:transform .12s;overflow:hidden;min-height:150px}
+.skin:hover{transform:translateY(-3px)}
+.skin.on{outline:4px solid var(--accent);outline-offset:3px}
+.skin img{position:absolute;right:4px;bottom:4px;max-width:86px;max-height:86px;object-fit:contain;filter:drop-shadow(0 3px 0 #0005)}
+.skin b{display:block;font-size:17px;font-weight:900;text-shadow:1px 1px 0 #0006;position:relative;max-width:70%}
+.skin small{display:block;font-size:13px;font-weight:800;opacity:.92;margin-top:4px;position:relative;max-width:62%;line-height:1.3}
+.skin .sw{display:flex;gap:4px;margin-top:8px;position:relative}
+.skin .sw i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink)}
+.skin .em{position:absolute;top:8px;right:10px;font-family:var(--logo);font-size:24px;color:#fff;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill}
+h4.sub.first{margin-top:0}
+
+/* Toast */
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(140px);background:var(--ink);color:#fff;font-weight:800;font-size:16px;padding:12px 18px;border-radius:12px;border:3px solid var(--accent);transition:transform .25s;z-index:50;display:flex;align-items:center;gap:10px}
+.toast img{width:26px;height:26px}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.offline{background:#fff3c4;border:3px solid var(--ink);border-radius:10px;padding:12px;margin-bottom:14px;font-weight:800;display:none}
+
+/* ===================== TITLE SCREEN ===================== */
+#boot{position:fixed;inset:0;z-index:100;overflow:hidden;background:#06060a;cursor:pointer;user-select:none}
+#boot.gone{display:none}
+#boot .ts{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--red) 70%,#fff) 0,var(--red) 30%,var(--red3) 75%,#000 120%)}
+#boot .rays{position:absolute;left:50%;top:42%;width:240vmax;height:240vmax;margin:-120vmax;background:repeating-conic-gradient(#ffffff1c 0 9deg,#0000 9deg 18deg);animation:rays 40s linear infinite;opacity:0;transition:opacity 1s}
+@keyframes rays{to{transform:rotate(360deg)}}
+#boot .stars{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 20% 30%,#fff,#0000),radial-gradient(2px 2px at 70% 20%,#fff,#0000),radial-gradient(1.5px 1.5px at 40% 80%,#fff,#0000),radial-gradient(2px 2px at 85% 70%,#fff,#0000),radial-gradient(1.5px 1.5px at 10% 85%,#fff,#0000),radial-gradient(2px 2px at 55% 55%,#fffd,#0000),radial-gradient(1.5px 1.5px at 92% 40%,#fff,#0000);animation:twinkle 3s ease-in-out infinite alternate;opacity:0;transition:opacity 1s}
+@keyframes twinkle{to{filter:brightness(.4)}}
+#boot .stage{position:relative;width:min(980px,96vw);height:min(560px,64vh);z-index:2}
+#boot .logo{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.2);opacity:0;margin:0;white-space:nowrap;font-family:var(--logo);font-weight:400;font-size:clamp(64px,13vw,150px);line-height:1;letter-spacing:2px;color:var(--logo-fill);-webkit-text-stroke:.085em var(--logo-stroke);paint-order:stroke fill;text-shadow:0 .07em 0 var(--logo-shadow),0 .12em 40px #000a;z-index:3}
+#boot .subt{position:absolute;left:50%;top:44%;transform:translate(-50%,calc(clamp(64px,13vw,150px)*.82));font-family:var(--pix);font-size:clamp(10px,1.5vw,15px);color:#fff;text-shadow:2px 2px 0 #000;letter-spacing:3px;white-space:nowrap;opacity:0;transition:opacity .6s .5s;z-index:3}
+#boot .mon{position:absolute;opacity:0;filter:drop-shadow(0 8px 6px #0007);transition:opacity .5s,transform 1s cubic-bezier(.2,1.3,.4,1);z-index:2}
+#boot .mon.m1{left:50%;top:-4%;height:34%;transform:translate(-50%,-60px);z-index:1}  /* Mewtwo */
+#boot .mon.m2{left:2%;top:16%;height:31%;transform:translateX(-160px)}             /* Dragonite */
+#boot .mon.m3{left:11%;bottom:-2%;height:29%;transform:translateX(-200px)}            /* Arcanine */
+#boot .mon.m4{right:11%;bottom:-2%;height:28%;transform:translateX(200px)}            /* Ninetales */
+#boot .mon.m5{right:5%;top:20%;height:24%;transform:translateX(160px)}              /* Mimikyu */
+#boot.title .rays,#boot.title .stars{opacity:1}
+#boot.title .logo{animation:logoIn .9s cubic-bezier(.2,1.5,.4,1) forwards}
+@keyframes logoIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-8deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}}
+#boot.title .subt{opacity:1}
+#boot.title .mon{opacity:1}
+#boot.title .mon.m1{transform:translate(-50%,0);transition-delay:.2s}
+#boot.title .mon.m2{transform:none;transition-delay:.35s}
+#boot.title .mon.m3{transform:none;transition-delay:.5s}
+#boot.title .mon.m4{transform:none;transition-delay:.5s}
+#boot.title .mon.m5{transform:none;transition-delay:.35s}
+#boot.ready .mon{animation:bob 2.6s ease-in-out infinite}
+#boot.ready .mon.m1{animation-name:bob1}
+#boot.ready .mon.m3,#boot.ready .mon.m4{animation:none}
+#boot.ready .mon.m2{animation-delay:-.8s}#boot.ready .mon.m5{animation-delay:-1.6s}
+@keyframes bob{50%{translate:0 -12px}}
+@keyframes bob1{50%{translate:0 -14px}}
+#boot .press{position:relative;z-index:3;margin-top:min(3vh,26px);font-family:var(--pix);font-size:clamp(15px,2.4vw,24px);color:#fff;text-shadow:3px 3px 0 #000;letter-spacing:3px;opacity:0}
+#boot.ready .press{animation:blink 1.1s steps(1) infinite}
+@keyframes blink{0%{opacity:1}72%{opacity:0}}
+#boot .foot{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-family:var(--pix);font-size:10px;color:#fffa;text-shadow:1px 1px 0 #000;z-index:3;opacity:0;transition:opacity .6s}
+#boot.ready .foot{opacity:1}
+/* Poké Ball cover that opens at the start */
+#boot .half{position:absolute;left:0;right:0;height:50%;background:linear-gradient(#ff2a4a,var(--red));z-index:10;transition:transform .9s cubic-bezier(.7,0,.3,1)}
+#boot .half.t{top:0;border-bottom:7px solid var(--ink)}
+#boot .half.b{bottom:0;background:linear-gradient(#fff,#d9d9d9);border-top:7px solid var(--ink)}
+#boot .core{position:absolute;top:50%;left:50%;width:120px;height:120px;margin:-60px;border-radius:50%;background:var(--white);border:8px solid var(--ink);z-index:11;display:grid;place-items:center;transition:transform .5s,opacity .5s}
+#boot .core i{width:58px;height:58px;border-radius:50%;border:6px solid var(--ink);background:#fff;transition:background .3s,box-shadow .3s}
+#boot.lit .core i{background:#bff2ff;box-shadow:0 0 30px 10px #8fe3ff}
+#boot.wobble .core{animation:wob .5s ease-in-out 2}
+@keyframes wob{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+#boot.opened .half.t{transform:translateY(-102%)}
+#boot.opened .half.b{transform:translateY(102%)}
+#boot.opened .core{transform:scale(0);opacity:0}
+/* Flash + exit */
+#boot .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:20}
+#boot.pressed .flash{animation:flash .6s ease-out}
+@keyframes flash{0%{opacity:.95}100%{opacity:0}}
+#boot.pressed .press{animation:gone .5s steps(1) forwards}#boot.pressed .foot{opacity:0}
+@keyframes gone{0%,50%{opacity:1}25%,75%,100%{opacity:0}}
+#boot.exit{animation:exitOut .7s ease-in forwards}
+@keyframes exitOut{to{opacity:0;transform:scale(1.15)}}
+/* Dialog box (FireRed style) */
+#boot .dlg{position:absolute;left:50%;bottom:5vh;transform:translate(-50%,30px);width:min(760px,92vw);background:#fff;border:5px solid var(--ink);border-radius:12px;box-shadow:inset 0 0 0 5px #6fb7e0,0 10px 0 #0006;padding:20px 24px;z-index:15;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;cursor:default}
+#boot .dlg.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#boot .msg{font-family:var(--pix);font-size:clamp(13px,1.8vw,17px);line-height:1.9;color:var(--ink);min-height:2em}
+#boot .msg .cur{display:inline-block;width:10px;height:15px;background:var(--ink);vertical-align:-2px;margin-left:4px;animation:led .8s steps(1) infinite}
+#boot .namebox{display:none;gap:10px;margin-top:12px}
+#boot .namebox input{font-family:var(--pix);font-size:15px;text-transform:uppercase;text-align:center}
+#boot .namebox.on{display:flex}
+#boot .namebox .btn{flex:none}
+
+/* ===================== FLASHY HEADER ===================== */
+.hinge{min-height:172px;overflow:hidden;border-radius:24px 24px 0 0}
+.hinge>*{position:relative;z-index:2}
+.hinge .sheen{position:absolute;inset:0;z-index:1;background:linear-gradient(105deg,#0000 35%,#ffffff40 46%,#ffffff10 52%,#0000 60%);background-size:260% 100%;animation:sheen 5.5s ease-in-out infinite;pointer-events:none}
+@keyframes sheen{0%{background-position:130% 0}60%,100%{background-position:-60% 0}}
+.hinge .sparks{position:absolute;inset:0;z-index:1;pointer-events:none}
+.hinge .sparks i{position:absolute;font-style:normal;color:#fff;text-shadow:0 0 8px var(--accent);animation:spark 2.4s ease-in-out infinite;opacity:0}
+.hinge .sparks i:nth-child(1){left:22%;top:16%;font-size:16px}
+.hinge .sparks i:nth-child(2){left:38%;top:58%;font-size:12px;animation-delay:.6s}
+.hinge .sparks i:nth-child(3){left:55%;top:12%;font-size:20px;animation-delay:1.1s}
+.hinge .sparks i:nth-child(4){left:68%;top:62%;font-size:13px;animation-delay:1.7s}
+.hinge .sparks i:nth-child(5){left:84%;top:66%;font-size:15px;animation-delay:.3s}
+.hinge .sparks i:nth-child(6){left:30%;top:30%;font-size:10px;animation-delay:2s}
+@keyframes spark{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(90deg)}}
+.leds.idle b{animation:led 3s steps(1) infinite}.leds.idle b:nth-child(2){animation-delay:1s}.leds.idle b:nth-child(3){animation-delay:2s}
+.showcase{flex:1;display:flex;justify-content:center;align-items:flex-end;gap:clamp(6px,2vw,28px);align-self:stretch;min-width:0;padding-bottom:26px}
+.showcase .sc{position:relative;display:flex;align-items:flex-end;justify-content:center;width:clamp(80px,12vw,140px);height:126px;animation:bob 2.8s ease-in-out infinite}
+.showcase .sc:nth-child(2){animation-delay:-.9s}.showcase .sc:nth-child(3){animation-delay:-1.8s}
+.showcase .sc::after{content:"";position:absolute;bottom:-6px;left:12%;right:12%;height:14px;border-radius:50%;background:radial-gradient(#0006,#0000 70%);z-index:-1}
+.showcase .sc::before{content:"";position:absolute;bottom:-10px;left:0;right:0;height:22px;border-radius:50%;background:radial-gradient(color-mix(in srgb,var(--accent) 60%,transparent),#0000 70%);filter:blur(4px);z-index:-2;animation:glow 2.8s ease-in-out infinite}
+@keyframes glow{50%{opacity:.4}}
+.showcase img{max-width:100%;max-height:126px;object-fit:contain;filter:drop-shadow(0 4px 0 #0004);transition:transform .2s}
+.showcase .sc:hover img{transform:translateY(-10px) scale(1.08)}
+.brand h1{animation:logoGlow 3.5s ease-in-out infinite}
+@keyframes logoGlow{50%{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--accent) 80%,transparent))}}
+
+/* ===================== CUSTOMIZE ===================== */
+.custom{max-width:none}
+.slotgroup{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.slotgroup>b{font-size:16px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--screen);border:3px solid var(--ink);border-radius:12px;padding:8px}
+.slot .pv{height:72px;display:grid;place-items:center}.slot .pv img{max-height:72px;max-width:110px;object-fit:contain}
+.slot small{font-weight:900;font-size:12px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
+.slot input{padding:6px;font-size:14px;text-align:center}
+
+/* ===================== CARDS ===================== */
+.cresults{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:6px}
+.ccard{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;box-shadow:0 4px 0 #0002}
+.ccard img{width:100%;aspect-ratio:63/88;object-fit:contain;border-radius:8px;background:#f2f2f2}
+.ccard b{font-size:15px;line-height:1.25}
+.noimg{aspect-ratio:63/88;border-radius:8px;background:repeating-linear-gradient(45deg,#f2f2f2 0 10px,#e8e8e8 10px 20px);display:grid;place-items:center;font-weight:900;color:var(--muted);font-size:13px}
+.ccard .set{font-size:13px;color:var(--muted);font-weight:800}
+.price{display:flex;justify-content:space-between;align-items:baseline;font-weight:900;font-size:14px}
+.price .big{font-size:20px;color:#167c34}
+.price small{color:var(--muted);font-weight:800}
+.mini{display:flex;flex-wrap:wrap;gap:5px}
+.mini a,.mini button{font-size:12px;font-weight:900;padding:4px 8px;border:2px solid var(--ink);border-radius:8px;background:var(--screen);color:var(--ink);text-decoration:none;cursor:pointer}
+.mini .add{background:var(--btn);color:#fff}
+.pcline{font-size:13px;font-weight:800;background:#fff6cc;border:2px solid var(--ink);border-radius:8px;padding:4px 6px}
+.pcbox{margin-top:12px}.pcbox summary{cursor:pointer}
+.ctools{gap:8px}.ctools>*{flex:1 1 170px}
+.tablewrap{overflow-x:auto;border-radius:10px}
+.ctable td{vertical-align:middle;font-size:14px}
+.ctable img{width:42px;height:58px;object-fit:contain;border-radius:4px;background:#f2f2f2}
+.ctable td input,.ctable td select{min-width:70px;padding:5px;font-size:13px}
+.ctable .nm b{display:block;font-size:15px}.ctable .nm span{font-size:12px;color:var(--muted);font-weight:800}
+.up{color:#167c34}.down{color:#c0262d}
+.searching{grid-column:1/-1;text-align:center;font-weight:900;color:var(--muted);padding:16px}
+
+@media (max-width:760px){
+  .showcase .sc:nth-child(3){display:none}.showcase .sc{height:76px}.showcase img{max-height:76px}.hinge{min-height:110px}
+  .dex{margin:0;padding:0}.shell{border-radius:0;border-left:0;border-right:0}
+  .bezel{margin:8px 10px 0;padding:12px 10px 30px;border-radius:12px 12px 12px 34px}
+  .screen{padding:12px;min-height:480px}
+  .hinge{padding:14px 16px 24px;gap:12px}.lens{width:62px;height:62px}.lens i{width:44px;height:44px}.lens .emb{font-size:24px}
+  .brand p{font-size:9px}
+  .controls{padding:16px}.minis .lcd{min-width:0}.pills button{width:44px}.dpad{transform:scale(.75)}
+  .tiles{grid-template-columns:repeat(2,1fr);gap:10px}.tile .orb{width:104px;height:104px}.tile .orb img{max-width:86px;max-height:86px}.tile h3{font-size:18px}.tile p{font-size:13px}
+  .wheelwrap{grid-template-columns:1fr}.hello .clock{display:none}.hello h2{font-size:12px}
+  #boot .mon.m2{left:-2%}#boot .mon.m5{right:-1%}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+/* ===================== KIT: SETUP, STREAMS, BRANDING ===================== */
+.startbanner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff6cc;border:3px solid var(--ink);border-radius:12px;padding:12px 16px;margin-bottom:18px;font-weight:800;font-size:16px;box-shadow:0 4px 0 #0002}
+.startbanner .btn{margin-left:auto}
+.setupintro{margin-bottom:14px}
+details.step summary{font-size:19px}
+details.step summary .pill{font-size:12px}
+.step .num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--btn);color:#fff;font-weight:900;border:3px solid var(--ink);flex:none}
+.stepbody{padding:4px 16px 16px;display:flex;flex-direction:column;gap:10px}
+.toolrow{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:10px 12px}
+.toolrow small{word-break:break-all}
+.toolrow>div{min-width:0}
+.disclaimer{margin-top:16px;font-size:13px;opacity:.85}
+.stream{border-width:3px}
+.stream.islive{border-color:#e0002a;box-shadow:0 5px 0 #e0002a33,0 0 0 3px #e0002a22}
+.livebadge{white-space:nowrap;flex:none;font-size:12px;font-weight:900;color:#fff;background:#e0002a;border-radius:6px;padding:3px 8px;animation:livepulse 1.4s ease-in-out infinite}
+@keyframes livepulse{50%{opacity:.55}}
+.streamadd{margin-top:12px}
+.credit{text-align:center;color:#fffa;font-size:13px;font-weight:700;margin:-14px 0 24px}
+.credit a{color:#fff}
+</style>
+</head>
+<body>
+
+<!-- ===== BOOT SEQUENCE ===== -->
+<div id="boot" aria-live="polite">
+  <div class="ts">
+    <div class="rays"></div><div class="stars"></div>
+    <div class="stage">
+      <img class="mon m1" alt="">
+      <img class="mon m2" alt="">
+      <img class="mon m3" alt="">
+      <img class="mon m4" alt="">
+      <img class="mon m5" alt="">
+      <h1 class="logo" data-appname>Trainer Hub</h1>
+      <div class="subt" id="bootSub">NATIONAL HUB SYSTEM</div>
+    </div>
+    <div class="press" id="press">PRESS START</div>
+    <div class="foot" id="bootFoot">CLICK OR PRESS ANY KEY</div>
+  </div>
+  <div class="half t"></div><div class="half b"></div>
+  <div class="core"><i></i></div>
+  <div class="dlg" id="dlg">
+    <div class="msg" id="bootMsg"></div>
+    <form class="namebox" id="nameForm">
+      <input id="nameInput" maxlength="12" placeholder="YOUR NAME" autocomplete="off" aria-label="Trainer name">
+      <button class="btn" type="submit">OK</button>
+    </form>
+  </div>
+  <div class="flash"></div>
+</div>
+
+<!-- ===== DEVICE ===== -->
+<div class="dex">
+  <div class="shell">
+    <div class="hinge">
+      <div class="sheen"></div><div class="sparks" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✧</i><i>✦</i><i>✧</i></div>
+      <div class="lens"><i></i><span class="emb" id="emblem"></span></div>
+      <div class="leds idle" id="leds"><b></b><b></b><b></b></div>
+      <div class="showcase" id="showcase" title="Change these in Trainer → Customize"></div>
+      <div class="brand"><h1 data-appname>Trainer Hub</h1><p id="brandSub">FUTURE KING OF POKéMON</p></div>
+    </div>
+
+    <div class="bezel">
+      <div class="dots"><b></b><b></b></div>
+      <div class="screen">
+        <div class="offline" id="offline">The hub isn't running. Start it with START-TRAINER-HUB so the Play buttons work.</div>
+
+        <!-- HOME -->
+        <div class="view on" id="v-home">
+          <div class="hello">
+            <img class="px" id="helloMascot" src="/sprites/poke-ball.png" alt="">
+            <div><h2><span id="helloLead">WELCOME,</span> <span id="trainerName">TRAINER</span>!</h2><small id="helloSub">What do you want to do today?</small></div>
+            <div class="clock" id="clock"></div>
+          </div>
+          <div class="startbanner" id="startBanner" hidden>👋 New here? Start with <b>Setup</b> to add your emulators and games.<button class="btn" onclick="go('setup')">OPEN SETUP</button></div>
+          <div class="tiles" id="tiles"></div>
+          <div class="parade" id="parade" aria-hidden="true"></div>
+        </div>
+
+        <!-- PLAY (games + everything for playing them) -->
+        <div class="view" id="v-games">
+          <div class="sechead"></div>
+          <div class="subnav" id="subnav" role="tablist">
+            <button data-sub="mygames" class="on"><img class="px" src="/sprites/6.gif" alt="">My Games</button>
+            <button data-sub="runs"><img class="px" src="/sprites/151.gif" alt="">Runs</button>
+            <button data-sub="wheel"><img class="px" src="/sprites/327.gif" alt="">Challenge Wheel</button>
+          </div>
+
+          <div class="panel on" id="p-mygames">
+            <div class="grid" id="gameGrid"></div>
+            <div class="row" style="max-width:640px;margin-top:16px">
+              <button class="btn alt" onclick="launch('games')">Open games folder</button><button class="btn alt" onclick="go('setup')">Add more games</button>
+            </div>
+          </div>
+
+          <div class="panel" id="p-wheel">
+          <div class="wheelwrap">
+            <div class="wheel"><div class="pin"></div><canvas id="wheel" width="600" height="600"></canvas></div>
+            <div>
+              <div class="dialog" id="wheelResult">Spin to pick your next run!</div>
+              <div class="row" style="margin-top:14px"><button class="btn" id="spinBtn">SPIN!</button><button class="btn alt" id="wheelBuild" style="display:none">SET UP THIS RUN ▸</button></div>
+            </div>
+          </div>
+          </div>
+
+          <div class="panel" id="p-runs">
+            <div class="builder">
+              <div class="bhead">
+                <img class="px" src="/sprites/151.gif" alt="">
+                <div><h3>NEW RUN</h3><p>Pick a game, a preset, then tweak anything. Hit <b>Create Run</b> and it shows up below, ready to play.<br><span class="legend"><span class="rec">★</span> = recommended</span> · <span class="legend"><img class="px" src="/sprites/poke-ball.png" alt="" style="width:20px;height:20px"> = what does this do?</span></p></div>
+              </div>
+              <div class="row">
+                <label class="fld">Run name<input id="runName" maxlength="40" placeholder="e.g. Random Evo FireRed"></label>
+                <label class="fld">Game<select id="runBase"></select></label>
+              </div>
+              <div class="fld">Presets</div>
+              <div class="presets" id="presets"></div>
+              <div id="sections"></div>
+              <div id="hackPanel" hidden></div>
+              <details class="sec" open>
+                <summary><img class="px" src="/sprites/94.gif" alt="">Challenge rules <small>(honor system — shown on the run)</small></summary>
+                <div class="opts" id="rules"></div>
+              </details>
+              <div class="createbar">
+                <span id="runSummary" class="tag"></span>
+                <button class="btn" id="createBtn" onclick="createRun()">CREATE RUN</button>
+              </div>
+            </div>
+            <h4 class="sub">YOUR RUNS</h4>
+            <div class="grid runs" id="runList"></div>
+            <div class="row" style="max-width:640px;margin-top:16px">
+              <button class="btn alt" onclick="launch('randomizer')">Open full randomizer (advanced)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARDS -->
+        <div class="view" id="v-cards">
+          <div class="sechead"></div>
+          <div class="builder">
+            <div class="bhead"><img class="px" src="/sprites/ani/meowth.gif" alt=""><div><h3>PRICE CHECK</h3><p>Live <b>TCGplayer</b> (USD) and <b>Cardmarket</b> (EUR) prices, updated daily. English or Japanese cards. Add any card straight to your collection.</p></div></div>
+            <form class="row" id="cardSearch">
+              <input id="cq" placeholder="Card name, e.g. Umbreon, Charizard ex, ブラッキー" style="flex:3">
+              <select id="clang" style="flex:1"><option value="en">English</option><option value="ja">Japanese</option></select>
+              <button class="btn" type="submit">SEARCH</button>
+            </form>
+            <div class="cresults" id="cardResults"></div>
+            <details class="pcbox"><summary class="tag" id="pcStatus">PriceCharting: connect your subscription for graded (PSA 9 / PSA 10) prices</summary>
+              <p class="tag">PriceCharting's price API needs a paid subscription. Paste the 40-character token from your PriceCharting Subscription page (API/Download). It's saved only on this PC.</p>
+              <div class="row"><input id="pcToken" type="password" placeholder="PriceCharting API token" autocomplete="off"><button class="btn" type="button" onclick="savePcToken()">SAVE TOKEN</button><button class="btn alt" type="button" onclick="savePcToken(true)">DISCONNECT</button></div>
+            </details>
+          </div>
+
+          <h4 class="sub">MY COLLECTION</h4>
+          <div class="row ctools">
+            <button class="btn" id="refreshBtn" onclick="refreshPrices()">↻ REFRESH PRICES</button>
+            <button class="btn alt" onclick="exportCsv()">EXPORT FOR MY SHEET</button>
+            <label class="btn alt" style="text-align:center">IMPORT CSV<input type="file" accept=".csv,text/csv" id="csvIn" hidden></label>
+            <a class="btn alt" id="sheetMine" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">OPEN MY SPREADSHEET ↗</a>
+            <a class="btn alt" id="sheetTpl" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">COPY THE TEMPLATE ↗</a>
+          </div>
+          <details class="sec"><summary><img class="px" src="/sprites/poke-ball.png" alt="">Add a card by hand <small>(graded slabs, Japanese promos, anything)</small></summary>
+            <div class="opts" id="manualForm"></div>
+            <div style="padding:0 14px 14px"><button class="btn" onclick="addManual()">ADD TO COLLECTION</button></div>
+          </details>
+          <div class="row" style="margin-top:10px"><input id="cfilter" placeholder="Filter my cards…" style="flex:3"><select id="cstatusFilter" style="flex:1"><option value="">All statuses</option></select></div>
+          <div class="stats" id="cStats"></div>
+          <div class="tablewrap"><table class="ctable"><thead><tr><th></th><th>CARD</th><th>LANG</th><th>GRADE</th><th>COND</th><th>COST</th><th>MARKET</th><th>ASKING</th><th>STATUS</th><th></th></tr></thead><tbody id="cBody"></tbody></table></div>
+          <p class="tag" style="margin-top:8px"><b>Export for my sheet</b> makes a CSV in the same column order as your Master Database, so you can paste it straight into the sheet (File → Import → Append).</p>
+
+          <h4 class="sub">CARD SITES</h4>
+          <div class="grid" id="cardLinks"></div>
+        </div>
+
+        <!-- TOOLS -->
+        <div class="view" id="v-tools"><div class="sechead"></div><div class="grid" id="toolLinks"></div></div>
+
+        <!-- WATCH -->
+        <div class="view" id="v-watch"><div class="sechead"></div>
+          <h4 class="sub first">LIVE NOW</h4>
+          <p class="tag" style="margin-bottom:12px">Streamers you follow. The hub checks every few minutes and puts whoever is live at the top. Works with Twitch, YouTube and Kick, no accounts needed.</p>
+          <div class="grid" id="liveGrid"></div>
+          <form class="row streamadd" id="streamAdd">
+            <input id="sName" placeholder="Name (e.g. your favorite streamer)" maxlength="30">
+            <select id="sPlat"><option value="twitch">Twitch</option><option value="youtube">YouTube</option><option value="kick">Kick</option></select>
+            <input id="sHandle" placeholder="Channel name or link" maxlength="120" style="flex:2">
+            <button class="btn" type="submit">ADD STREAMER</button>
+          </form>
+          <p class="tag" id="liveChecked" style="font-size:13px"></p>
+          <h4 class="sub">BROWSE LIVE POKéMON</h4>
+          <p class="tag" style="margin-bottom:12px">Everyone streaming Pokémon right now, on each platform.</p>
+          <div class="grid" id="browseLinks"></div>
+          <h4 class="sub">WATCH POKéMON: SHOWS &amp; MOVIES</h4>
+          <p class="tag" style="margin-bottom:12px">Opens each service's Pokémon page. Sign in there with your own account (Netflix, Prime and Apple TV need a subscription; the official YouTube channels are free).</p>
+          <div class="grid" id="showLinks"></div>
+          <h4 class="sub">SHOP LIVE: CARD BREAKS &amp; AUCTIONS</h4>
+          <div class="grid" id="shopLinks"></div>
+        </div>
+
+        <!-- SETUP -->
+        <div class="view" id="v-setup"><div class="sechead"></div>
+          <div class="card setupintro">
+            <h3 style="margin:0;font-size:22px;font-weight:900">Welcome! Let's set up your <span data-appname>Trainer Hub</span>.</h3>
+            <p class="tag">Two steps get you playing: install an emulator, then add your games. Everything else is optional. Come back any time; your progress is saved.</p>
+            <div class="stats" id="setupProgress"></div>
+            <div class="row" style="max-width:520px"><button class="btn" onclick="renderSetup(true)">↻ RE-CHECK</button><button class="btn alt" onclick="launch('folder')">OPEN HUB FOLDER</button></div>
+            <p class="tag" id="setupCredit" style="font-size:13px"></p>
+          </div>
+          <div id="setupSteps"></div>
+          <p class="tag disclaimer">This is an unofficial fan project. It is not affiliated with or endorsed by Nintendo, Game Freak, Creatures or The Pokémon Company. Pokémon names and images belong to their owners. No games are included: use game files you made from cartridges you own.</p>
+        </div>
+
+        <!-- TRAINER -->
+        <div class="view" id="v-trainer">
+          <div class="sechead"></div>
+          <h4 class="sub first">CUSTOMIZE</h4>
+          <div class="card custom">
+            <label class="fld">Subheader (under the logo)
+              <input id="taglineIn" maxlength="40" placeholder="Leave empty to use the skin's catchphrase"></label>
+            <div class="slotgroup"><b>Title screen Pokémon</b><div class="slots" data-group="title"></div></div>
+            <div class="slotgroup"><b>Header Pokémon</b><div class="slots" data-group="header"></div></div>
+            <div class="slotgroup"><b>Home tile Pokémon</b><div class="slots" data-group="tiles"></div></div>
+            <p class="tag">Type any Pokémon's name: all 1,025 work. New ones download automatically the first time.</p>
+            <div class="row" style="max-width:520px"><button class="btn alt" onclick="resetCustom()">RESET TO DEFAULTS</button><button class="btn alt" onclick="replayIntro()">PREVIEW TITLE SCREEN</button></div>
+          </div>
+          <datalist id="dexList"></datalist>
+          <h4 class="sub">SKINS</h4>
+          <p class="tag" style="margin-bottom:12px">Pick a look for your hub: villain teams and famous trainers. Each one changes the colors, emblem, mascot and catchphrases.</p>
+          <div class="skins" id="skinGrid"></div>
+          <h4 class="sub">TRAINER CARD</h4>
+          <div class="card" style="max-width:520px">
+            <label class="fld" style="margin:0">Trainer name</label>
+            <input id="renameInput" maxlength="12" style="font-family:var(--pix);font-size:15px;text-transform:uppercase">
+            <div class="row"><button class="btn" onclick="rename()">SAVE</button><button class="btn alt" onclick="replayIntro()">REPLAY INTRO</button></div>
+            <div class="stats" id="trainerStats"></div>
+          </div>
+          <div class="card" style="max-width:520px;margin-top:16px">
+            <div class="lab" style="font-weight:900;font-size:18px"><img class="px" src="/sprites/exp-share.png" alt="" style="width:30px;height:30px">Save backups</div>
+            <p class="tag" id="backupInfo">Checking…</p>
+            <div class="row"><button class="btn" id="backupBtn" onclick="backupNow()">BACK UP NOW</button><button class="btn alt" onclick="launch('backups')">OPEN BACKUPS</button></div>
+            <details><summary class="tag" style="cursor:pointer">Which saves are protected?</summary><ul id="backupList" class="tag" style="margin:6px 0 0;padding-left:18px"></ul></details>
+          </div>
+        </div>
+      </div>
+      <div class="rled"></div>
+      <div class="grill"><i></i><i></i><i></i></div>
+    </div>
+
+    <div class="controls">
+      <button class="bigbtn" title="Home" aria-label="Home" onclick="go('home')"></button>
+      <div class="minis">
+        <div class="pills"><button title="Spin the wheel" aria-label="Challenge wheel" onclick="go('games','wheel')"></button><button title="Games" aria-label="Games" onclick="go('games')"></button></div>
+        <div class="lcd" id="lcd">READY</div>
+      </div>
+      <div class="dpad" aria-hidden="true"><b></b><b></b><b></b></div>
+    </div>
+  </div>
+</div>
+<div id="infoPop" role="dialog" aria-live="polite"></div>
+<div class="credit" id="credit"></div>
+<div class="toast" id="toast"><img class="px" src="/sprites/poke-ball.png" alt=""><span></span></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Sprites: 25 → animated pixel (Gen 5), 'a:mewtwo' → 3D animated (Showdown), 'poke-ball' → item icon
+const sp=id=>{ id=String(id); return id.startsWith('a:')?`/sprites/ani/${id.slice(2)}.gif`:`/sprites/${id}.${/^\d+$/.test(id)?'gif':'png'}`; };
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let data={trainer:'',notes:{},cards:[],nuzlocke:[]}, games=[], online=true;
+
+/* ---------- API ---------- */
+async function api(url,body){
+  const r=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json','X-PokeHub':'1'},body:JSON.stringify(body)}:{});
+  const j=await r.json(); if(!r.ok) throw new Error(j.error||'Request failed'); return j;
+}
+let saveT;
+function save(){ clearTimeout(saveT); lcd('SAVING…'); saveT=setTimeout(async()=>{ try{ await api('/api/data',data); lcd('SAVED'); }catch{ lcd('NOT SAVED'); } },400); }
+function lcd(t){ $('#lcd').textContent=t; }
+function toast(msg){ const t=$('#toast'); t.querySelector('span').textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2600); }
+
+/* ---------- Tiles (the Pokédex entries) ---------- */
+const TYPE={fire:'#f08030',ghost:'#705898',normal:'#a8a878',electric:'#f8c000',psychic:'#f85888',steel:'#8a8aa8',water:'#6890f0',grass:'#78c850',dark:'#705848',dragon:'#7038f8'};
+const TILES=[
+  {id:'games',   name:'Play',      desc:'Games, runs & challenges', sprite:'a:mewtwo',    c:'#d9b8ff', types:[['PLAY','psychic'],['GBA·DS','dragon']]},
+  {id:'cards',   name:'Cards',     desc:'Prices & your collection', sprite:'a:ninetales', c:'#ffe3a3', types:[['TCG','fire'],['$$$','electric']]},
+  {id:'tools',   name:'Tools',     desc:'Guides, calcs & patchers', sprite:'a:mimikyu',   c:'#f2e3a6', types:[['INFO','ghost'],['CALC','steel']]},
+  {id:'watch',   name:'Watch',     desc:'Live streams, shows & shopping',     sprite:'a:arcanine',  c:'#ffbf8a', types:[['LIVE','fire']]},
+  {id:'trainer', name:'Trainer',   desc:'Skins, name & backups',    sprite:'a:dragonite', c:'#ffd9a0', types:[['YOU','dragon'],['SKINS','normal']]},
+  {id:'setup',   name:'Setup',     desc:'Add your games & tools',   sprite:'a:rotom',     c:'#ffe58a', types:[['START','electric'],['HELP','normal']]},
+];
+/* ---------- Customize: pick your own Pokémon + subheader ---------- */
+const DEFAULT_CUSTOM={title:['mewtwo','dragonite','arcanine','ninetales','mimikyu'],header:['charizard','pikachu','gengar'],tiles:{},tagline:''};
+const SLOT_LABELS={title:['Top (behind logo)','Left top','Left bottom','Right bottom','Right top'],header:['Left','Middle','Right']};
+let dex=[], dexById={};
+const cust=()=>{ data.custom??={}; const c=data.custom; c.title??=[...DEFAULT_CUSTOM.title]; c.header??=[...DEFAULT_CUSTOM.header]; c.tiles??={}; c.tagline??=''; return c; };
+const tileSprite=t=>cust().tiles[t.id]?'a:'+cust().tiles[t.id]:t.sprite;
+const dexName=id=>dexById[id]||(id?id[0].toUpperCase()+id.slice(1):'');
+function renderShowcase(){ $('#showcase').innerHTML=cust().header.map(id=>`<div class="sc"><img src="${sp('a:'+id)}" alt="${esc(dexName(id))}" title="${esc(dexName(id))}"></div>`).join(''); }
+function setTitleMons(){ cust().title.forEach((id,i)=>{ const im=$(`#boot .mon.m${i+1}`); if(im) im.src=sp('a:'+id); }); }
+function renderSlots(){
+  const c=cust();
+  const slot=(group,i,id,label)=>`<label class="slot"><span class="pv"><img src="${sp('a:'+id)}" alt=""></span><small>${esc(label)}</small><input list="dexList" data-slot="${group}" data-i="${i}" value="${esc(dexName(id))}"></label>`;
+  document.querySelector('[data-group=title]').innerHTML=c.title.map((id,i)=>slot('title',i,id,SLOT_LABELS.title[i])).join('');
+  document.querySelector('[data-group=header]').innerHTML=c.header.map((id,i)=>slot('header',i,id,SLOT_LABELS.header[i])).join('');
+  document.querySelector('[data-group=tiles]').innerHTML=TILES.map(t=>slot('tiles',t.id,(tileSprite(t)+'').replace(/^a:/,''),t.name)).join('');
+  $('#taglineIn').value=c.tagline;
+}
+function toDexId(v){ v=v.trim().toLowerCase(); if(!v) return null; const hit=dex.find(d=>d.name.toLowerCase()===v)||dex.find(d=>d.id===v.replace(/[^a-z0-9]/g,'')); return hit?hit.id:null; }
+document.addEventListener('change',e=>{
+  const el=e.target; if(!el.dataset?.slot) return;
+  const id=toDexId(el.value); if(!id){ toast('Pick a Pokémon from the list'); renderSlots(); return; }
+  const c=cust(), g=el.dataset.slot;
+  if(g==='tiles') c.tiles[el.dataset.i]=id; else c[g][+el.dataset.i]=id;
+  el.closest('.slot').querySelector('img').src=sp('a:'+id); el.value=dexName(id);
+  save(); renderShowcase(); renderTiles(); setTitleMons(); toast(`${dexName(id)} added!`);
+});
+$('#taglineIn').addEventListener('input',e=>{ cust().tagline=e.target.value.slice(0,40); setName(data.trainer); save(); });
+function resetCustom(){ data.custom=JSON.parse(JSON.stringify(DEFAULT_CUSTOM)); save(); renderSlots(); renderShowcase(); renderTiles(); setTitleMons(); setName(data.trainer); toast('Back to the defaults'); }
+async function loadDex(){ try{ dex=await api('/api/pokedex'); dexById=Object.fromEntries(dex.map(d=>[d.id,d.name])); $('#dexList').innerHTML=dex.map(d=>`<option value="${esc(d.name)}">`).join(''); renderSlots(); }catch{} }
+
+function renderTiles(){
+  $('#tiles').innerHTML=TILES.map((t,i)=>`
+    <button class="tile" data-go="${t.id}" style="--c:${t.c}">
+      <span class="no">No.${String(i+1).padStart(3,'0')}</span>
+      <div class="orb"><img class="px" src="${sp(tileSprite(t))}" alt=""></div>
+      <h3>${t.name}</h3><p>${t.desc}</p>
+      <div class="types">${t.types.map(([l,k])=>`<span class="type" style="background:${TYPE[k]}">${l}</span>`).join('')}</div>
+    </button>`).join('');
+  document.querySelectorAll('.sechead').forEach(h=>{
+    const id=h.parentElement.id.slice(2), i=TILES.findIndex(t=>t.id===id), t=TILES[i]; if(!t) return;
+    h.innerHTML=`<button class="back" onclick="go('home')">◀ BACK</button><img class="px" src="${sp(tileSprite(t))}" alt=""><div><span class="no">No.${String(i+1).padStart(3,'0')}</span><h2>${t.name.toUpperCase()}</h2></div>`;
+  });
+}
+$('#tiles').addEventListener('click',e=>{ const b=e.target.closest('[data-go]'); if(!b) return; const t=TILES.find(x=>x.id===b.dataset.go); t.action?t.action():go(t.id); });
+function sub(name){
+  document.querySelectorAll('#subnav button').forEach(b=>b.classList.toggle('on',b.dataset.sub===name));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+name));
+  if(name==='wheel') drawWheel();
+  lcd({mygames:'MY GAMES',wheel:'CHALLENGE',runs:'RUN BUILDER'}[name]||'PLAY');
+  history.replaceState(null,'','#games/'+name);
+}
+$('#subnav').addEventListener('click',e=>{ const b=e.target.closest('[data-sub]'); if(b) sub(b.dataset.sub); });
+function go(id,s){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+id));
+  if(id==='trainer'){ renderTrainer(); loadBackup(); }
+  lcd(id==='home'?'READY':(TILES.find(t=>t.id===id)?.name||'').toUpperCase());
+  history.replaceState(null,'',id==='home'?'/':'#'+id);
+  if(id==='games') sub(s||'mygames');
+  $('.screen').scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if($('#infoPop').classList.contains('on')) hideInfo(); else go('home'); });
+
+/* Parade of wandering Pokémon */
+function parade(){
+  const ids=[1,4,7,133,143,151,149,197,282,445,384,150,39,54];
+  $('#parade').innerHTML=ids.map((id,i)=>`<img class="px" src="${sp(id)}" alt="" style="animation-duration:${18+(i%5)*4}s;animation-delay:-${i*2.7}s;bottom:${4+(i%3)*3}px">`).join('');
+}
+function tick(){ const d=new Date(); $('#clock').textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); const h=d.getHours();
+  $('#helloSub').textContent=h<12?'Good morning! Ready for an adventure?':h<18?'Good afternoon! What do you want to do?':'Good evening! One more battle?'; }
+
+/* ---------- Games ---------- */
+async function launch(id){
+  try{ const r=await api('/api/launch',{id}); toast(r.launched==='folder'?'Opening folder…':`Launching ${r.launched}!`); lcd('LAUNCHING'); }
+  catch(e){ toast(online?e.message:'Start the hub with START-TRAINER-HUB first'); }
+}
+function renderGames(){
+  $('#gameGrid').innerHTML=games.map(g=>`
+    <div class="card game" style="--c:${esc(g.color)}">
+      <div class="hero"><img class="px" src="${sp(g.sprite||'poke-ball')}" alt=""><h3>${esc(g.name)}</h3></div>
+      <div class="meta"><span class="pill ${g.platform==='DS'?'ds':'gba'}">${esc(g.platform)}</span><span class="pill ${g.ready?'ok':'no'}">${g.ready?'Ready':'Not set up'}</span></div>
+      <p class="tag">${esc(g.tag)}</p>
+      <textarea placeholder="Progress notes (badges, team, where you left off)…" data-note="${esc(g.id)}">${esc(data.notes[g.id]||'')}</textarea>
+      <div class="links">${(g.links||[]).map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}</div>
+      <button class="btn" ${g.ready?'':'disabled'} onclick="launch('${esc(g.id)}')">${g.ready?'▶ PLAY':'MISSING FILE'}</button>
+    </div>`).join('') || '<p>No games found.</p>';
+  document.querySelectorAll('[data-note]').forEach(t=>t.addEventListener('input',()=>{ data.notes[t.dataset.note]=t.value; save(); }));
+}
+
+/* ---------- Link grids ---------- */
+const linkCard=([name,desc,url,s])=>`<a class="card linkcard" href="${esc(url)}" target="_blank" rel="noopener"><img class="px" src="${sp(s)}" alt=""><div><strong>${esc(name)} ↗</strong><span>${esc(desc)}</span></div></a>`;
+const CARD_LINKS=[
+  ['TCGplayer','Buy singles & check market prices','https://www.tcgplayer.com/search/pokemon/product','poke-ball'],
+  ['PriceCharting','Price history for cards & graded slabs','https://www.pricecharting.com/category/pokemon-cards','great-ball'],
+  ['Pokémon TCG Live','Play the card game free on PC','https://tcg.pokemon.com/en-us/tcgl/','master-ball'],
+  ['Limitless TCG','Top decks, tournaments & card search','https://limitlesstcg.com/','exp-share'],
+  ['PkmnCards','Every card image & text','https://pkmncards.com/','poke-ball'],
+  ['Bulbapedia: TCG sets','Full set lists & release dates','https://bulbapedia.bulbagarden.net/wiki/List_of_Pok%C3%A9mon_Trading_Card_Game_expansions','town-map'],
+  ['Pokémon Center','Official store: ETBs, promos, merch','https://www.pokemoncenter.com/','rare-candy'],
+];
+const TOOL_LINKS=[
+  ['Bulbapedia','The Pokémon encyclopedia','https://bulbapedia.bulbagarden.net/','town-map'],
+  ['Serebii','Game guides, Pokédex, events','https://www.serebii.net/','poke-radar'],
+  ['Showdown damage calc','Will it OHKO? Find out','https://calc.pokemonshowdown.com/','exp-share'],
+  ['Type chart','Super effective cheat sheet','https://pokemondb.net/type','great-ball'],
+  ['Pokémon Showdown','Battle online in your browser','https://play.pokemonshowdown.com/','master-ball'],
+  ['Rom Patcher JS','Apply .bps / .ips / .ups patches','https://www.marcrobledo.com/RomPatcher.js/','rare-candy'],
+  ['Randomizer ZX','Docs for the randomizer','https://github.com/Ajarmar/universal-pokemon-randomizer-zx/wiki','poke-ball'],
+  ['PokéCommunity hacks','Find new ROM hacks','https://www.pokecommunity.com/forums/completed-rom-hacks.400/','poke-radar'],
+  ['Nuzlocke rules','The original challenge rules','https://bulbapedia.bulbagarden.net/wiki/Nuzlocke_Challenge','94'],
+];
+const SHOW_LINKS=[
+  ['Netflix: Pokémon','Pokémon Horizons, Concierge, Journeys & movies','https://www.netflix.com/search?q=pokemon','a:sprigatito'],
+  ['Official Pokémon TV (YouTube)','Free full episodes from Pokémon','https://www.youtube.com/@OfficialPok%CC%81monTV','a:pikachu'],
+  ['Pokémon Kids TV (YouTube)','Free official songs, shorts & episodes','https://www.youtube.com/@pokemonkidstv','a:togepi'],
+  ['Prime Video: Pokémon','Seasons & movies (buy, rent or stream)','https://www.primevideo.com/search?phrase=pokemon','a:eevee'],
+  ['Apple TV: Pokémon','Seasons & movies to buy or rent','https://tv.apple.com/search?term=pokemon','a:mew'],
+  ['Pokémon.com: Animation','Official news on what\'s streaming where','https://www.pokemon.com/us/animation','a:jigglypuff'],
+];
+const SHOP_LINKS=[
+  ['Whatnot: Pokémon cards','Live breaks, auctions & singles','https://www.whatnot.com/tag/pokemon_cards','a:meowth'],
+  ['eBay Live','Live card breaks & auctions on eBay','https://www.ebay.com/ebaylive','a:gholdengo'],
+  ['Fanatics Live','Card breaks & collecting streams','https://www.fanatics.live/','a:persian'],
+  ['Twitch: Pokémon TCG','Pack openings & breaks live now','https://www.twitch.tv/directory/category/pokemon-trading-card-game','a:porygon'],
+  ['YouTube: live pack openings','Pokémon card openings live right now','https://www.youtube.com/results?search_query=pokemon+cards+live&sp=EgJAAQ%253D%253D','a:magnemite'],
+];
+
+/* ---------- Challenge wheel ---------- */
+const CHALLENGES=[
+  ['Random Evolutions','Every Pokémon evolves into something random. Randomizer → Evolutions: Random.'],
+  ['Nuzlocke','First encounter per route only. Faint = dead. Nickname everything.'],
+  ['Monotype','Pick one type. Your whole team must be that type.'],
+  ['First Six','Use only the first 6 Pokémon you catch, ever.'],
+  ['No Items','No potions or X-items during fights. Pokémon Centers only.'],
+  ['Random Starters','Randomize just the starters and wild encounters.'],
+  ['Level Caps','Never go above the next Gym Leader\'s ace level.'],
+  ['Viewer Picks','Let a friend name and choose your team.'],
+];
+const WCOL=['#dc0a2d','#fdfdfd','#30a7d7','#ffcb05','#4dad5b','#fdfdfd','#a040a0','#f08030'];
+let rot=0,spinning=false;
+function drawWheel(){
+  const c=$('#wheel'),x=c.getContext('2d'),n=CHALLENGES.length,r=288,cx=300;
+  x.clearRect(0,0,600,600);
+  CHALLENGES.forEach((ch,i)=>{
+    const a0=i*2*Math.PI/n-Math.PI/2,a1=a0+2*Math.PI/n;
+    x.beginPath();x.moveTo(cx,cx);x.arc(cx,cx,r,a0,a1);x.closePath();x.fillStyle=WCOL[i];x.fill();x.lineWidth=7;x.strokeStyle='#16161a';x.stroke();
+    x.save();x.translate(cx,cx);x.rotate(a0+Math.PI/n);x.textAlign='right';
+    x.fillStyle=['#fdfdfd','#ffcb05'].includes(WCOL[i])?'#16161a':'#fff';x.font='900 24px Nunito, sans-serif';x.fillText(ch[0],r-24,8);x.restore();
+  });
+  x.beginPath();x.arc(cx,cx,48,0,2*Math.PI);x.fillStyle='#fdfdfd';x.fill();x.lineWidth=9;x.stroke();
+  x.beginPath();x.arc(cx,cx,18,0,2*Math.PI);x.lineWidth=7;x.stroke();
+}
+$('#spinBtn').onclick=()=>{
+  if(spinning) return; spinning=true;
+  const n=CHALLENGES.length,pick=Math.floor(Math.random()*n);
+  rot=rot-(rot%360)+360*6+(360-(pick+.5)*360/n);
+  $('#wheel').style.transform=`rotate(${rot}deg)`; $('#wheelResult').textContent='Spinning…'; lcd('SPINNING');
+  $('#wheelBuild').style.display='none';
+  setTimeout(()=>{ spinning=false; lcd(CHALLENGES[pick][0].toUpperCase()); $('#wheelResult').innerHTML=`${esc(CHALLENGES[pick][0]).toUpperCase()}!<small>${esc(CHALLENGES[pick][1])}</small>`;
+    const b=$('#wheelBuild'); b.style.display=''; b.onclick=()=>wheelToRun(CHALLENGES[pick][0]); },4100);
+};
+// Wheel result → pre-filled Run Builder
+const WHEEL_SETUP={'Random Evolutions':['playa'],'Nuzlocke':[null,['nuzlocke','dupes']],'Monotype':['mono'],'First Six':[null,['firstsix']],'No Items':[null,['noitems']],
+  'Random Starters':['starters'],'Level Caps':[null,['levelcaps']],'Viewer Picks':[null,['viewer']]};
+function wheelToRun(name){
+  const [preset,extra]=WHEEL_SETUP[name]||[];
+  if(preset) applyPreset(preset); else { opts={...BASE_DEFAULTS,tweaks:[...QOL]}; rules=[]; presetName=''; $('#runName').value=name+' Run'; }
+  rules=[...new Set([...rules,...(extra||[])])]; syncForm(); sub('runs'); toast(`${name} loaded into the Run Builder`);
+}
+
+/* ---------- Runs: builder ---------- */
+// [key, label, kind, choices|range, hint]
+const SECTIONS=[
+  {title:'Evolutions',sprite:133,fields:[
+    ['evolutions','Evolutions','sel',[['UNCHANGED','Normal'],['RANDOM','Random (streamer favorite)'],['RANDOM_EVERY_LEVEL','Evolve EVERY level (chaos)']]],
+    ['evosSimilarStrength','Evolve into similar strength','chk'],['evosSameTyping','Keep a shared type','chk'],
+    ['evosForceChange','Always change species','chk'],['changeImpossibleEvolutions','Fix trade evolutions','chk'],['makeEvolutionsEasier','Easier evolutions (lower levels)','chk']]},
+  {title:'Pokémon traits',sprite:132,fields:[
+    ['types','Types','sel',[['UNCHANGED','Normal'],['RANDOM_FOLLOW_EVOLUTIONS','Random (same for family)'],['COMPLETELY_RANDOM','Completely random']]],
+    ['abilities','Abilities','sel',[['UNCHANGED','Normal'],['RANDOMIZE','Random']]],
+    ['baseStats','Base stats','sel',[['UNCHANGED','Normal'],['SHUFFLE','Shuffle'],['RANDOM','Random']]],
+    ['banBadAbilities','Ban useless abilities','chk'],['dualTypeOnly','Dual types only (with random types)','chk']]},
+  {title:'Starters & legendaries',sprite:4,fields:[
+    ['starters','Starters','sel',[['UNCHANGED','Normal'],['COMPLETELY_RANDOM','Random'],['RANDOM_WITH_TWO_EVOLUTIONS','Random (3-stage only)']]],
+    ['statics','Gift/static Pokémon','sel',[['UNCHANGED','Normal'],['RANDOM_MATCHING','Random (legend→legend)'],['SIMILAR_STRENGTH','Random (similar strength)'],['COMPLETELY_RANDOM','Completely random']]],
+    ['randomizeStartersHeldItems','Starters hold random items','chk'],['limitMainGameLegendaries','Limit main-game legendaries','chk']]},
+  {title:'Wild Pokémon',sprite:143,fields:[
+    ['wild','Wild Pokémon','sel',[['UNCHANGED','Normal'],['RANDOM','Random (every slot)'],['AREA_MAPPING','Random, 1 swap per area'],['GLOBAL_MAPPING','Random, 1 swap per species']]],
+    ['wildRestriction','Wild rules','sel',[['NONE','No restriction'],['SIMILAR_STRENGTH','Similar strength'],['CATCH_EM_ALL','Catch \'em all mode'],['TYPE_THEME_AREAS','Type-themed areas']]],
+    ['wildLevelModifier','Wild levels','range',[-50,50],'% stronger / weaker'],
+    ['blockWildLegendaries','No legendaries in the wild','chk'],['useMinimumCatchRate','Easier catching','chk'],['randomizeWildPokemonHeldItems','Wild hold random items','chk']]},
+  {title:'Trainers',sprite:448,fields:[
+    ['trainers','Trainer Pokémon','sel',[['UNCHANGED','Normal'],['RANDOM','Random'],['DISTRIBUTED','Random (even spread)'],['MAINPLAYTHROUGH','Random (main story spread)'],['TYPE_THEMED','Type-themed trainers'],['TYPE_THEMED_ELITE4_GYMS','Type-themed Gyms & E4']]],
+    ['trainersLevelModifier','Trainer levels','range',[-50,50],'% stronger / weaker'],
+    ['trainersUsePokemonOfSimilarStrength','Similar strength','chk'],['rivalCarriesStarterThroughout','Rival keeps their starter','chk'],
+    ['betterTrainerMovesets','Smarter trainer movesets','chk'],['trainersForceFullyEvolved','Fully evolved after level 30','chk'],['randomizeTrainerNames','Random trainer names','chk']]},
+  {title:'Moves & TMs',sprite:137,fields:[
+    ['movesets','Level-up moves','sel',[['UNCHANGED','Normal'],['RANDOM_PREFER_SAME_TYPE','Random (prefer same type)'],['COMPLETELY_RANDOM','Completely random'],['METRONOME_ONLY','METRONOME ONLY 😈']]],
+    ['tms','TM moves','sel',[['UNCHANGED','Normal'],['RANDOM','Random']]],
+    ['tmsCompat','Who can learn TMs','sel',[['UNCHANGED','Normal'],['RANDOM_PREFER_TYPE','Random (prefer type)'],['COMPLETELY_RANDOM','Completely random'],['FULL','Everyone learns everything']]],
+    ['tutors','Tutor moves','sel',[['UNCHANGED','Normal'],['RANDOM','Random']]],
+    ['startWithGuaranteedMoves','Start with 4 moves','chk'],['randomizeMovePowers','Random move power','chk'],['randomizeMoveTypes','Random move types','chk'],['randomizeMoveAccuracies','Random accuracy','chk']]},
+  {title:'Items',sprite:'rare-candy',fields:[
+    ['fieldItems','Items on the ground','sel',[['UNCHANGED','Normal'],['SHUFFLE','Shuffle'],['RANDOM','Random'],['RANDOM_EVEN','Random (even spread)']]],
+    ['shopItems','Shop items','sel',[['UNCHANGED','Normal'],['SHUFFLE','Shuffle'],['RANDOM','Random']]],
+    ['trades','In-game trades','sel',[['UNCHANGED','Normal'],['RANDOMIZE_GIVEN','Random (what you get)'],['RANDOMIZE_GIVEN_AND_REQUESTED','Random (both sides)']]],
+    ['guaranteeEvolutionItems','Shops sell evolution items','chk']]},
+  {title:'Quality of life',sprite:25,fields:[
+    ['t:fastestText','Fastest text','chk'],['t:runningShoesIndoors','Run indoors','chk'],['t:nationalDexAtStart','National Dex from the start','chk'],
+    ['t:bwExpPatch','Gen 5 EXP (scaled)','chk'],['t:updateTypeEffectiveness','Modern type chart','chk'],['t:fasterHpAndExpBars','Faster HP/EXP bars','chk'],
+    ['t:banLuckyEgg','Ban Lucky Egg','chk'],['t:lowerCaseNames','Lower-case Pokémon names','chk']]},
+];
+const RULES=[['nuzlocke','Nuzlocke (adds encounter tracker)'],['dupes','Dupes clause'],['levelcaps','Level caps (gym ace)'],['noitems','No items in battle'],['setmode','Set mode'],['monotype','Monotype'],['firstsix','First six only'],['viewer','Viewer picks team']];
+// Descriptions shown when you click the little Poké Ball next to a setting
+const INFO={
+  evolutions:'How Pokémon evolve. "Random" turns each evolution into a random Pokémon (Bulbasaur might evolve into Gengar), like the random-evolution runs streamers love. "Evolve EVERY level" makes your Pokémon evolve into something new every time it levels up. Pure chaos.',
+  evosSimilarStrength:'Random evolutions pick a Pokémon with a similar total power to the normal evolution, so you don\'t evolve a Caterpie into Mewtwo at level 7.',
+  evosSameTyping:'The random evolution always shares at least one type with the Pokémon before it, so a Fire type stays partly Fire.',
+  evosForceChange:'Makes sure every random evolution actually changes into a different species (never "evolves" into itself).',
+  changeImpossibleEvolutions:'Pokémon that normally need trading to evolve (Kadabra, Machoke, Haunter, Graveler…) evolve by level-up or items instead, since you can\'t trade. Recommended for almost every run.',
+  makeEvolutionsEasier:'Lowers very high evolution levels and makes some evolution methods simpler, so your team evolves at a fair point in the game.',
+  types:'Changes Pokémon types. "Same for family" keeps an evolution line consistent (a random-type Charmander stays that type when it evolves). "Completely random" gives every single Pokémon its own random type.',
+  abilities:'Gives every Pokémon random abilities. Great for surprises: a Magikarp with Huge Power, anyone?',
+  baseStats:'Changes Pokémon stats. "Shuffle" keeps the same total but moves points around (a fast Snorlax!). "Random" rolls brand new stats.',
+  banBadAbilities:'When abilities are random, never hand out useless or harmful ones like Truant, Slow Start or Defeatist.',
+  dualTypeOnly:'When types are random, every Pokémon gets two types instead of sometimes having one.',
+  starters:'The three Pokémon you can pick at the start. "Random" can be anything. "3-stage only" picks Pokémon that evolve twice, like real starters.',
+  statics:'Gift Pokémon and the ones you battle on the overworld (Snorlax, legendaries, the Lapras gift…). "Legend→legend" swaps legendaries with other legendaries; "similar strength" keeps them balanced.',
+  randomizeStartersHeldItems:'Your starter options hold a random item when you receive them.',
+  limitMainGameLegendaries:'Keeps random static encounters from turning into too many legendaries in the main story.',
+  wild:'What appears in tall grass, caves, water and fishing. "Every slot" makes every encounter random. "1 swap per area" replaces each species once per route (best for Nuzlockes). "1 swap per species" swaps a species everywhere (every Pidgey becomes the same new Pokémon).',
+  wildRestriction:'Limits on random wild Pokémon. "Similar strength" stops early routes from having powerhouses. "Catch \'em all" makes every Pokémon catchable somewhere. "Type-themed areas" gives each route one type.',
+  wildLevelModifier:'Makes wild Pokémon levels higher (+) or lower (−) by a percentage. +20% gives a harder game; −20% makes grinding faster.',
+  blockWildLegendaries:'Stops legendaries from showing up as random wild encounters.',
+  useMinimumCatchRate:'Raises the catch rate of hard-to-catch Pokémon so you waste fewer Poké Balls.',
+  randomizeWildPokemonHeldItems:'Wild Pokémon may hold random items you can steal or get by catching them.',
+  trainers:'The Pokémon every trainer uses (Gym Leaders, the rival, the Elite Four). "Even spread" uses a wide variety; "main story spread" balances around the story; "type-themed" gives each trainer a type theme.',
+  trainersLevelModifier:'Makes trainer Pokémon higher (+) or lower (−) level by a percentage. +25% or more is a real challenge.',
+  trainersUsePokemonOfSimilarStrength:'Random trainer Pokémon stay close in power to the originals, so Brock doesn\'t suddenly have a Dragonite.',
+  rivalCarriesStarterThroughout:'Your rival always keeps their starter (and evolves it) through the whole game, like in the normal story.',
+  betterTrainerMovesets:'Trainer Pokémon get smarter, more competitive move sets instead of just level-up moves.',
+  trainersForceFullyEvolved:'After level 30, trainers only use fully evolved Pokémon. Makes the late game tougher.',
+  randomizeTrainerNames:'Gives trainers silly random names. Just for fun.',
+  movesets:'The moves Pokémon learn by levelling up. "Prefer same type" keeps them sensible; "completely random" can be wild. "METRONOME ONLY" means every Pokémon only knows Metronome. Total luck!',
+  tms:'Which move each TM teaches.',
+  tmsCompat:'Which Pokémon can learn which TMs. "Everyone learns everything" lets any Pokémon use any TM.',
+  tutors:'Which moves the move tutors teach.',
+  startWithGuaranteedMoves:'Every Pokémon starts with 4 moves when you meet it, instead of 1–2 weak ones.',
+  randomizeMovePowers:'Changes how strong each move is. Tackle might hit like a truck.',
+  randomizeMoveTypes:'Moves get random types (Ember could become Water type).',
+  randomizeMoveAccuracies:'Moves get random accuracy, so some moves miss more.',
+  fieldItems:'Items lying on the ground and in Poké Balls around the map. "Shuffle" moves the existing items around; "random" puts anything there.',
+  shopItems:'What Poké Marts sell.',
+  trades:'In-game trades with NPCs. Randomize what you receive, or both what you get and what they ask for.',
+  guaranteeEvolutionItems:'Shops always sell evolution stones and items, so you can evolve random Pokémon that need them.',
+  't:fastestText':'Text scrolls instantly. Saves a ton of time.',
+  't:runningShoesIndoors':'Lets you run inside buildings, not just outdoors.',
+  't:nationalDexAtStart':'Starts you with the National Pokédex so every Pokémon can be registered and evolve normally from the beginning.',
+  't:bwExpPatch':'Uses Gen 5 EXP: beating higher-level Pokémon gives more EXP, lower-level ones give less. Helps underleveled teams catch up.',
+  't:updateTypeEffectiveness':'Uses the modern type chart (e.g. Ghost is super effective on Psychic, as intended).',
+  't:fasterHpAndExpBars':'HP and EXP bars move faster in battle.',
+  't:banLuckyEgg':'Removes the Lucky Egg so you can\'t over-level easily.',
+  't:lowerCaseNames':'Shows Pokémon names in normal case (Pikachu) instead of ALL CAPS.',
+  'r:nuzlocke':'The classic challenge: you can only catch the first Pokémon you meet on each route, and if one faints it\'s dead (box it forever). Turns on the encounter tracker for this run.',
+  'r:dupes':'With Nuzlocke: if the first encounter on a route is a species you already caught, you can skip it and use the next new one.',
+  'r:levelcaps':'Never level your Pokémon above the next Gym Leader\'s strongest Pokémon.',
+  'r:noitems':'No Potions, X-items or other bag items during battles. Pokémon Centers only.',
+  'r:setmode':'When a trainer\'s Pokémon faints you don\'t get a free switch. Turn on "Set" in the game\'s Options.',
+  'r:monotype':'Your whole team must share one type. Pairs great with the Type Themed preset.',
+  'r:firstsix':'You can only ever use the first six Pokémon you catch.',
+  'r:viewer':'Let a friend (or chat) choose and nickname your team.',
+};
+// ★ Recommended: settings that are on/worth turning on for almost every run
+const REC=new Set(['changeImpossibleEvolutions','banBadAbilities','blockWildLegendaries','trainersUsePokemonOfSimilarStrength','rivalCarriesStarterThroughout',
+  'guaranteeEvolutionItems','t:fastestText','t:runningShoesIndoors','r:dupes']);
+// ★ Best option to pick IF you randomize that setting
+const REC_OPT={types:'RANDOM_FOLLOW_EVOLUTIONS',statics:'SIMILAR_STRENGTH',wild:'AREA_MAPPING',wildRestriction:'SIMILAR_STRENGTH',
+  movesets:'RANDOM_PREFER_SAME_TYPE',tmsCompat:'RANDOM_PREFER_TYPE',starters:'RANDOM_WITH_TWO_EVOLUTIONS'};
+const isRec=k=>REC.has(k)||k in REC_OPT;
+const rb=k=>isRec(k)?`<span class="rec" title="${REC.has(k)?'Recommended':'Has a recommended option'}">★</span>`:'';
+const RULE_NAME=Object.fromEntries(RULES.map(([k,l])=>[k,l.replace(/ \(.*\)/,'')]));
+const QOL=['fastestText','runningShoesIndoors'];
+const PRESETS=[
+  {id:'playa',name:'Random Evolutions',sprite:6,opts:{evolutions:'RANDOM',changeImpossibleEvolutions:true,makeEvolutionsEasier:true,tweaks:QOL}},
+  {id:'everylevel',name:'Evolve Every Level',sprite:133,opts:{evolutions:'RANDOM_EVERY_LEVEL',tweaks:QOL}},
+  {id:'randnuz',name:'Randomizer Nuzlocke',sprite:94,opts:{starters:'COMPLETELY_RANDOM',wild:'AREA_MAPPING',wildRestriction:'SIMILAR_STRENGTH',trainers:'RANDOM',trainersUsePokemonOfSimilarStrength:true,rivalCarriesStarterThroughout:true,statics:'SIMILAR_STRENGTH',changeImpossibleEvolutions:true,tweaks:[...QOL,'bwExpPatch']},rules:['nuzlocke','dupes']},
+  {id:'starters',name:'Random Starters',sprite:4,opts:{starters:'COMPLETELY_RANDOM',wild:'AREA_MAPPING',wildRestriction:'SIMILAR_STRENGTH',tweaks:QOL}},
+  {id:'mono',name:'Type Themed',sprite:7,opts:{wild:'AREA_MAPPING',wildRestriction:'TYPE_THEME_AREAS',trainers:'TYPE_THEMED_ELITE4_GYMS',tweaks:QOL},rules:['monotype']},
+  {id:'chaos',name:'Full Chaos',sprite:151,opts:{evolutions:'RANDOM',types:'RANDOM_FOLLOW_EVOLUTIONS',abilities:'RANDOMIZE',starters:'COMPLETELY_RANDOM',wild:'RANDOM',trainers:'RANDOM',movesets:'RANDOM_PREFER_SAME_TYPE',tms:'RANDOM',tmsCompat:'RANDOM_PREFER_TYPE',fieldItems:'RANDOM',statics:'COMPLETELY_RANDOM',changeImpossibleEvolutions:true,startWithGuaranteedMoves:true,tweaks:QOL}},
+  {id:'qol',name:'Vanilla + QoL',sprite:25,opts:{tweaks:[...QOL,'nationalDexAtStart','fasterHpAndExpBars']}},
+];
+// Recommended settings start switched on
+const BASE_DEFAULTS={changeImpossibleEvolutions:true,trainersUsePokemonOfSimilarStrength:true,rivalCarriesStarterThroughout:true,evolutions:'UNCHANGED',types:'UNCHANGED',abilities:'UNCHANGED',baseStats:'UNCHANGED',starters:'UNCHANGED',statics:'UNCHANGED',wild:'UNCHANGED',wildRestriction:'NONE',trainers:'UNCHANGED',movesets:'UNCHANGED',tms:'UNCHANGED',tmsCompat:'UNCHANGED',tutors:'UNCHANGED',fieldItems:'UNCHANGED',shopItems:'UNCHANGED',trades:'UNCHANGED',wildLevelModifier:0,trainersLevelModifier:0,banBadAbilities:true,blockWildLegendaries:true,guaranteeEvolutionItems:true,tweaks:['fastestText','runningShoesIndoors']};
+let opts={...BASE_DEFAULTS,tweaks:[...BASE_DEFAULTS.tweaks]}, rules=[], presetName='', runs=[];
+
+const ib=(k,label)=>INFO[k]?`<button type="button" class="info" data-info="${esc(k)}" data-label="${esc(label)}" aria-label="What does ${esc(label)} do?" title="What does this do?"><img class="px" src="/sprites/poke-ball.png" alt=""></button>`:'';
+function showInfo(btn){
+  const pop=$('#infoPop');
+  if(pop.classList.contains('on') && pop._for===btn){ hideInfo(); return; }
+  pop._for=btn;
+  const k=btn.dataset.info, field=SECTIONS.flatMap(s=>s.fields).find(f=>f[0]===k);
+  const recNote=REC.has(k)?'<p class="recnote">★ Recommended: leave this on for almost every run.</p>'
+    : REC_OPT[k]?`<p class="recnote">★ Recommended if you randomize this: <b>${esc(field?.[3].find(c=>c[0]===REC_OPT[k])?.[1]||'')}</b></p>`:'';
+  pop.innerHTML=`<div class="ph"><img class="px" src="/sprites/poke-ball.png" alt=""><b>${esc(btn.dataset.label.replace(/ \(.*\)/,''))}</b><button class="x" aria-label="Close" onclick="hideInfo()">✕</button></div>${recNote}<p>${esc(INFO[k])}</p>`;
+  pop.classList.add('on');
+  const r=btn.getBoundingClientRect(), w=Math.min(320,innerWidth-24);
+  pop.style.width=w+'px';
+  pop.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))+scrollX+'px';
+  const below=r.bottom+10+pop.offsetHeight<innerHeight;
+  pop.style.top=(below?r.bottom+10:r.top-pop.offsetHeight-10)+scrollY+'px';
+  pop.dataset.dir=below?'down':'up';
+}
+function hideInfo(){ const p=$('#infoPop'); p.classList.remove('on'); p._for=null; }
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-info]');
+  if(b){ e.preventDefault(); e.stopPropagation(); showInfo(b); return; }
+  if(!e.target.closest('#infoPop')) hideInfo();
+},true);
+addEventListener('scroll',()=>hideInfo(),{passive:true});
+function sel(k,choices){ return `<select data-k="${k}">${choices.map(([v,l])=>`<option value="${v}">${esc(l)}${REC_OPT[k]===v?' ★ recommended':''}</option>`).join('')}</select>`; }
+/* ROM hacks: the randomizer can't edit them, so a run is a fresh copy of the game and you
+   pick the game's OWN options when starting a new game. Option names come from the games' text. */
+const HACKS={
+  'radical-red':{
+    how:'Press ▶ PLAY on the run, choose <b>NEW GAME</b>, and in the mode setup at the very start pick the options ticked below. They lock in for that save; they are not in the normal Options menu.',
+    fields:[['mode','Game mode','sel',[['Normal','Normal'],['Easy','Easy'],['Minimal Grinding','Minimal Grinding'],['Restricted','Restricted'],['Hardcore','Hardcore (includes Minimal Grinding)']]],
+      ['species','Species Randomizer','chk'],['scaled','Scaled Randomizer','chk'],['hardrand','Hard Mode Randomizer','chk'],['ability','Ability Randomizer','chk'],['learnset','Learnset Randomizer','chk']],
+    presets:[{name:'Random run (streamer style)',sprite:'a:dragonite',o:{mode:'Normal',species:true,scaled:true,ability:true}},
+      {name:'Full chaos',sprite:'a:mew',o:{mode:'Normal',species:true,ability:true,learnset:true}},
+      {name:'Hardcore Nuzlocke',sprite:'a:gengar',o:{mode:'Hardcore'},rules:['nuzlocke','dupes','levelcaps']},
+      {name:'Normal (no randomizer)',sprite:'a:charizard',o:{mode:'Normal'}}]},
+  'unbound':{
+    how:'Unbound\'s randomizer <b>unlocks after you beat the game</b> (enter the Hall of Fame, then start a new game and it asks about randomizer options). Difficulty is picked when you start a new game.',
+    fields:[['difficulty','Difficulty','sel',[['Vanilla','Vanilla'],['Difficult','Difficult'],['Expert','Expert'],['Insane','Insane']]],['randomizer','Turn on the randomizer','chk']],
+    presets:[{name:'Randomizer run',sprite:'a:lucario',o:{difficulty:'Difficult',randomizer:true}},{name:'Insane Nuzlocke',sprite:'a:gengar',o:{difficulty:'Insane'},rules:['nuzlocke','dupes']}]},
+  'hack':{how:'This ROM hack can\'t be randomized by the hub. A run is a fresh copy with its own save, for challenge rules and the Nuzlocke tracker. If the hack has its own randomizer or difficulty options, pick them when you start a new game.',fields:[],presets:[]},
+  'sacred-gold':{how:'Sacred Gold has no built-in randomizer. This run is a fresh copy with its own save, for challenge rules and the Nuzlocke tracker.',fields:[],presets:[]},
+};
+Object.assign(INFO,{
+  'h:mode':'Radical Red\'s difficulty mode. Hardcore makes bosses even stronger and restricts some abilities and moves (the game says not to try it first). Restricted only restricts abilities and moves. Minimal Grinding gives perfect IVs and no EVs. Easy lowers boss levels and allows items in boss fights.',
+  'h:species':'From the game: "randomizes encounters, trainers, and gifts. It does not randomize boss battles. Many legendaries cannot be encountered."',
+  'h:scaled':'From the game: "only gives reasonable Pokémon for where you are at the game. You only see weak Pokémon when you start, and they begin scaling when you receive more gym badges."',
+  'h:hardrand':'From the game: "restricts you from encountering better Pokémon." A harder version of the Species Randomizer.',
+  'h:ability':'From the game: "randomizes abilities for the player, but doesn\'t affect abilities on boss Pokémon."',
+  'h:learnset':'From the game: "randomizes Pokémon learnsets. It does not randomize TMs or move tutors. Boss Pokémon also retain their normal movesets."',
+  'h:difficulty':'Unbound\'s difficulty, chosen when you start a new game. Insane is the famous hard mode.',
+  'h:randomizer':'Unbound\'s built-in randomizer. It unlocks after beating the game, and the game says it is "temporarily disabled during boss battles". Link features are off while randomized.',
+});
+let hackOpts={};
+const hackOf=id=>{ const g=games.find(x=>x.id===id); return HACKS[g?.hackProfile]||HACKS[id]||HACKS.hack; };
+const isHackBase=()=>{ const g=games.find(x=>x.id===$('#runBase').value); return !!g&&!g.randomizable; };
+function hackSummary(base,o={}){ const h=hackOf(base); if(!h) return []; return h.fields.map(([k,l,kind])=>kind==='sel'?(o[k]?`${l}: ${o[k]}`:null):(o[k]?l:null)).filter(Boolean); }
+function renderHackPanel(){
+  const base=$('#runBase').value, h=hackOf(base);
+  $('#hackPanel').innerHTML=`<p class="recnote" style="font-size:15px!important">🎮 ${h.how}</p>
+    ${h.presets.length?`<div class="fld">Presets</div><div class="presets">${h.presets.map((p,i)=>`<button data-hpreset="${i}"><img class="px" src="${sp(p.sprite)}" alt="">${esc(p.name)}</button>`).join('')}</div>`:''}
+    ${h.fields.length?`<details class="sec" open><summary><img class="px" src="${sp(games.find(g=>g.id===base)?.sprite||151)}" alt="">${esc(games.find(g=>g.id===base)?.name||'')}'s own options</summary><div class="opts">
+      ${h.fields.map(([k,l,kind,ch])=>kind==='sel'?`<label class="opt"><span class="lab">${esc(l)}${ib('h:'+k,l)}</span><select data-h="${k}">${ch.map(([v,t])=>`<option value="${esc(v)}" ${hackOpts[k]===v?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`
+        :`<label class="chk"><input type="checkbox" data-h="${k}" ${hackOpts[k]?'checked':''}><span>${esc(l)}</span>${ib('h:'+k,l)}</label>`).join('')}</div></details>`:''}`;
+}
+function updateBuilderMode(){
+  const hack=isHackBase();
+  $('#sections').hidden=hack; $('#presets').hidden=hack; $('#presets').previousElementSibling.hidden=hack; $('#hackPanel').hidden=!hack;
+  if(hack){ const h=hackOf($('#runBase').value); hackOpts={}; (h?.fields||[]).forEach(([k,,kind,ch])=>{ if(kind==='sel') hackOpts[k]=ch[0][0]; }); renderHackPanel(); }
+  syncForm();
+}
+$('#hackPanel').addEventListener('change',e=>{ const k=e.target.dataset.h; if(!k) return; hackOpts[k]=e.target.type==='checkbox'?e.target.checked:e.target.value; syncForm(); });
+$('#hackPanel').addEventListener('click',e=>{ const b=e.target.closest('[data-hpreset]'); if(!b) return; const h=hackOf($('#runBase').value), p=h.presets[+b.dataset.hpreset];
+  hackOpts={...Object.fromEntries(h.fields.filter(f=>f[2]==='sel').map(f=>[f[0],f[3][0][0]])),...p.o}; rules=[...(p.rules||[])]; presetName=p.name;
+  $('#runName').value=`${p.name} ${games.find(g=>g.id===$('#runBase').value)?.name||''}`.trim(); renderHackPanel(); syncForm();
+  document.querySelectorAll('[data-hpreset]').forEach(x=>x.classList.toggle('on',x===b)); });
+$('#runBase').addEventListener('change',updateBuilderMode);
+
+function renderBuilder(){
+  const usable=games.filter(g=>(g.randomizable||g.runnable)&&g.ready);
+  $('#runBase').innerHTML=usable.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}${g.randomizable?'':' (game\'s own options)'}</option>`).join('')||'<option value="">No games found</option>';
+  $('#presets').innerHTML=PRESETS.map(p=>`<button data-preset="${p.id}"><img class="px" src="${sp(p.sprite)}" alt="">${esc(p.name)}</button>`).join('');
+  $('#sections').innerHTML=SECTIONS.map((s,si)=>`
+    <details class="sec" data-sec="${si}"><summary><img class="px" src="${sp(s.sprite)}" alt="">${esc(s.title)} <span class="cnt" hidden></span></summary><div class="opts">
+    ${s.fields.map(([k,l,kind,ch,hint])=> kind==='sel' ? `<label class="opt"><span class="lab">${esc(l)}${rb(k)}${ib(k,l)}</span>${sel(k,ch)}</label>`
+      : kind==='range' ? `<label class="opt"><span class="lab">${esc(l)}${ib(k,l)}</span><span class="range"><input type="range" min="${ch[0]}" max="${ch[1]}" step="5" data-k="${k}"><b data-out="${k}"></b></span><span class="hint">${esc(hint)}</span></label>`
+      : `<label class="chk"><input type="checkbox" data-k="${k}"><span>${esc(l)}</span>${rb(k)}${ib(k,l)}</label>`).join('')}
+    </div></details>`).join('');
+  $('#rules').innerHTML=RULES.map(([k,l])=>`<label class="chk"><input type="checkbox" data-rule="${k}"><span>${esc(l)}</span>${rb('r:'+k)}${ib('r:'+k,l)}</label>`).join('');
+  updateBuilderMode();
+}
+function syncForm(){
+  document.querySelectorAll('#sections [data-k]').forEach(el=>{
+    const k=el.dataset.k, v=k.startsWith('t:')?opts.tweaks.includes(k.slice(2)):opts[k];
+    if(el.type==='checkbox') el.checked=!!v; else el.value=v??(el.type==='range'?0:el.options[0].value);
+    if(el.type==='range') $(`[data-out="${k}"]`).textContent=(v>0?'+':'')+(v||0)+'%';
+  });
+  document.querySelectorAll('[data-rule]').forEach(el=>el.checked=rules.includes(el.dataset.rule));
+  document.querySelectorAll('[data-preset]').forEach(b=>b.classList.toggle('on',PRESETS.find(p=>p.id===b.dataset.preset)?.name===presetName));
+  // count changed settings per section
+  document.querySelectorAll('details[data-sec]').forEach(d=>{
+    const n=SECTIONS[d.dataset.sec].fields.filter(([k])=>k.startsWith('t:')?opts.tweaks.includes(k.slice(2)):JSON.stringify(opts[k]??BASE_DEFAULTS[k]??false)!==JSON.stringify(BASE_DEFAULTS[k]??false)).length;
+    const c=d.querySelector('.cnt'); c.hidden=!n; c.textContent=n+' set';
+  });
+  if(isHackBase()){ const hs=hackSummary($('#runBase').value,hackOpts); $('#runSummary').textContent=hs.length?`In-game setup: ${hs.join(', ')}`:'A fresh copy of the game with its own save.'; $('#createBtn').textContent='CREATE RUN'; return; }
+  const s=summarize(opts).filter(x=>!/QoL tweak/.test(x)); $('#runSummary').textContent=s.length?`${s.length} change${s.length>1?'s':''}: ${s.slice(0,4).join(', ')}${s.length>4?'…':''}`:'Nothing randomized yet (recommended settings are on). Pick a preset or change a setting.';
+}
+$('#sections').addEventListener('input',e=>{
+  const el=e.target, k=el.dataset.k; if(!k) return;
+  if(k.startsWith('t:')){ const t=k.slice(2); opts.tweaks=el.checked?[...new Set([...opts.tweaks,t])]:opts.tweaks.filter(x=>x!==t); }
+  else opts[k]= el.type==='checkbox'?el.checked : el.type==='range'?+el.value : el.value;
+  presetName=''; syncForm();
+});
+$('#rules').addEventListener('change',e=>{ const r=e.target.dataset.rule; if(!r) return; rules=e.target.checked?[...rules,r]:rules.filter(x=>x!==r); });
+$('#presets').addEventListener('click',e=>{ const b=e.target.closest('[data-preset]'); if(b) applyPreset(b.dataset.preset); });
+function applyPreset(id){
+  const p=PRESETS.find(x=>x.id===id); opts={...BASE_DEFAULTS,...p.opts,tweaks:[...(p.opts.tweaks||[])]}; rules=[...(p.rules||[])]; presetName=p.name;
+  const g=games.find(x=>x.id===$('#runBase').value); $('#runName').value=`${p.name}${g?' '+g.name:''}`; syncForm();
+}
+function summarize(o){
+  const out=[];
+  for(const s of SECTIONS) for(const [k,l,kind,ch] of s.fields){
+    if(k.startsWith('t:')) continue;
+    const v=o[k], d=BASE_DEFAULTS[k]??false; if(JSON.stringify(v??d)===JSON.stringify(d)) continue;
+    out.push(kind==='sel'?`${l}: ${ch.find(c=>c[0]===v)?.[1]}`: kind==='range'?`${l} ${v>0?'+':''}${v}%`: (v?l:`No: ${l}`));
+  }
+  if(o.tweaks?.length) out.push(`${o.tweaks.length} QoL tweak${o.tweaks.length>1?'s':''}`);
+  return out;
+}
+async function createRun(){
+  const base=$('#runBase').value; if(!base) return toast('No randomizable game found');
+  const btn=$('#createBtn'); if(btn.classList.contains('busy')) return;
+  const hack=isHackBase();
+  btn.classList.add('busy'); btn.textContent=hack?'COPYING GAME…':'RANDOMIZING…'; lcd(hack?'COPYING':'RANDOMIZING');
+  try{
+    const run=await api('/api/runs/create',{name:$('#runName').value||presetName||'My Run',base,options:hack?{inGame:{...hackOpts}}:opts,rules});
+    toast(`${run.name} is ready!`); lcd('RUN READY'); await loadRuns();
+    document.querySelector(`[data-run="${run.id}"]`)?.scrollIntoView({behavior:'smooth',block:'center'});
+  }catch(e){ toast(e.message); lcd('ERROR'); }
+  finally{ btn.classList.remove('busy'); btn.textContent='CREATE RUN'; }
+}
+
+/* Click-twice confirm (works everywhere, unlike confirm() pop-ups, which some browsers block) */
+function armed(btn,label='SURE? CLICK AGAIN'){
+  if(btn.dataset.armed==='1'){ clearTimeout(btn._t); return true; }
+  btn.dataset.armed='1'; btn._label=btn.innerHTML; btn.innerHTML=label; btn.classList.add('armed');
+  btn._t=setTimeout(()=>{ btn.dataset.armed=''; btn.innerHTML=btn._label; btn.classList.remove('armed'); },4000);
+  return false;
+}
+/* ---------- Runs: list + per-run Nuzlocke ---------- */
+async function loadRuns(){ try{ runs=await api('/api/runs'); }catch{ runs=[]; } renderRuns(); }
+const rd=id=>(data.runs[id]??={notes:'',nuzlocke:[]});
+function renderRuns(){
+  $('#runList').innerHTML=runs.map(r=>{
+    const ig=r.options?.inGame, s=ig?hackSummary(r.base,ig).map(x=>'In game: '+x):summarize(r.options), d=rd(r.id), base=games.find(g=>g.id===r.base);
+    const L=d.nuzlocke, c=st=>L.filter(e=>e.status===st).length;
+    return `<div class="card game runcard" data-run="${esc(r.id)}" style="--c:${esc(base?.color||'#888')}">
+      <div class="hero"><img class="px" src="${sp(base?.sprite||151)}" alt=""><div><h3>${esc(r.name)}</h3></div></div>
+      <div class="meta"><span class="pill ${r.platform==='DS'?'ds':'gba'}">${esc(r.baseName)}</span><span class="pill ${r.ready?'ok':'no'}">${r.ready?'Ready':'File missing'}</span><span class="pill">${new Date(r.created).toLocaleDateString()}</span></div>
+      <div class="chips">${s.map(x=>`<span class="chip">${esc(x)}</span>`).join('')||'<span class="chip">Vanilla</span>'}${(r.rules||[]).map(x=>`<span class="chip rule">${esc(RULE_NAME[x]||x)}</span>`).join('')}</div>
+      ${r.hack?`<p class="recnote">🎮 <b>First time?</b> Choose <b>New Game</b>${s.length?` and pick: ${esc(hackSummary(r.base,ig).join(', '))}`:''}. This run has its own save, separate from your normal ${esc(r.baseName)} save.</p>`:''}
+      <textarea placeholder="Run notes (badges, team, deaths)…" data-runnote="${esc(r.id)}">${esc(d.notes)}</textarea>
+      ${(r.rules||[]).includes('nuzlocke')?`<details data-nzbox="${esc(r.id)}" ${!L.length||openNz.has(r.id)?'open':''}><summary>Nuzlocke encounters · 🟢${c('Alive')} 📦${c('Boxed')} 💀${c('Dead')}</summary>
+        <div class="row" style="margin-top:8px"><input placeholder="Route" data-nzroute="${esc(r.id)}"><input placeholder="Pokémon" data-nzmon="${esc(r.id)}"><button class="btn" data-nzadd="${esc(r.id)}">ADD</button></div>
+        <table><tbody>${L.map((e,i)=>`<tr><td>${esc(e.route)}</td><td>${esc(e.mon)}</td><td><select data-nzst="${esc(r.id)}" data-i="${i}">${['Alive','Boxed','Dead'].map(st=>`<option ${st===e.status?'selected':''}>${st}</option>`).join('')}</select></td><td><button class="x" data-nzdel="${esc(r.id)}" data-i="${i}" aria-label="Remove">✕</button></td></tr>`).join('')||'<tr><td>No encounters yet. Log the first Pokémon you meet on each route.</td></tr>'}</tbody></table>
+      </details>`:''}
+      <div class="btnrow"><button class="btn" ${r.ready?'':'disabled'} data-play="${esc(r.id)}">▶ PLAY</button>${r.hack?'':`<button class="btn alt" data-log="${esc(r.id)}" title="See what everything was randomized into">SPOILERS</button>`}<button class="btn alt" data-archive="${esc(r.id)}" title="Move this run's files to the Archive folder">ARCHIVE</button></div>
+    </div>`; }).join('') || '<div class="empty">No runs yet. Build one above!</div>';
+}
+$('#runList').addEventListener('click',async e=>{
+  const t=e.target, ds=t.dataset;
+  if(ds.play) launch(ds.play);
+  else if(ds.log) launch('log:'+ds.log);
+  else if(ds.archive){ if(!armed(t)) return; toast('Archiving… (close the game first if it is open)'); try{ await api('/api/runs/archive',{id:ds.archive}); toast('Run archived'); loadRuns(); }catch(err){ toast(err.message); } }
+  else if(ds.nzadd){ const id=ds.nzadd, route=$(`[data-nzroute="${id}"]`).value.trim(), mon=$(`[data-nzmon="${id}"]`).value.trim(); if(!route||!mon) return toast('Add a route and a Pokémon'); rd(id).nuzlocke.push({route,mon,status:'Alive'}); save(); renderRuns(); }
+  else if(ds.nzdel){ rd(ds.nzdel).nuzlocke.splice(+ds.i,1); save(); renderRuns(); }
+});
+const openNz=new Set();
+$('#runList').addEventListener('toggle',e=>{ const id=e.target.dataset?.nzbox; if(id) e.target.open?openNz.add(id):openNz.delete(id); },true);
+$('#runList').addEventListener('change',e=>{ const ds=e.target.dataset; if(ds.nzst){ rd(ds.nzst).nuzlocke[+ds.i].status=e.target.value; save(); renderRuns(); } });
+$('#runList').addEventListener('input',e=>{ const id=e.target.dataset.runnote; if(id){ rd(id).notes=e.target.value; save(); } });
+
+/* ---------- Cards: price check, collection (Master Database format), CSV ---------- */
+const STATUSES=['In PC','For Sale','Want','Sold'];
+const SHEET_STATUS={'In PC':'in PC','For Sale':'Active','Want':'Want','Sold':'Sold'};
+const DEFAULT_SHEETS={mine:'',template:''};
+const money=v=>v==null||v===''||isNaN(v)?'—':'$'+(+v).toFixed(2);
+const q=c=>[c.name,c.set,c.number].filter(Boolean).join(' ');
+const links={
+  ebay:c=>`https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(q(c))}&LH_Sold=1&LH_Complete=1`,
+  tcg:c=>c.tcgplayerId?`https://www.tcgplayer.com/product/${c.tcgplayerId}`:`https://www.tcgplayer.com/search/pokemon/product?q=${encodeURIComponent(q(c))}`,
+  pc:c=>`https://www.pricecharting.com/search-products?q=${encodeURIComponent(q(c))}&type=prices`,
+};
+let lastResults=[], pcConnected=false;
+
+// migrate old simple list → new format
+function migrateCards(){
+  data.cards=(data.cards||[]).map(c=>c.uid?c:{uid:crypto.randomUUID(),name:c.name,set:c.set||'',number:'',lang:'English',variant:'',format:'Raw',gradingCo:'',grade:'',cert:'',condition:'NM',purchaseDate:'',source:'',cost:'',market:c.price||'',asking:'',status:c.status==='Have'?'In PC':(c.status||'Want'),photo:''});
+  data.sheets??={...DEFAULT_SHEETS};
+  if(/1hrRdZtrRmupR5Qj7YMyTEK3ZpoYwbFrft/.test(data.sheets.template)) data.sheets.template=DEFAULT_SHEETS.template;
+}
+
+/* Price check */
+$('#cardSearch').addEventListener('submit',async e=>{
+  e.preventDefault(); const term=$('#cq').value.trim(); if(term.length<2) return toast('Type a card name');
+  $('#cardResults').innerHTML='<div class="searching">Searching the Pokédex of cards…</div>';
+  try{ lastResults=await api(`/api/cards/search?q=${encodeURIComponent(term)}&lang=${$('#clang').value}`); renderResults(); }
+  catch(err){ $('#cardResults').innerHTML=`<div class="searching">${esc(err.message)}</div>`; }
+});
+function renderResults(){
+  $('#cardResults').innerHTML=lastResults.map((c,i)=>`
+    <div class="ccard">
+      ${c.image?`<img src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy" onerror="this.outerHTML='<div class=noimg>No image yet</div>'">`:'<div class="noimg">No image yet</div>'}
+      <b>${esc(c.name)}</b><span class="set">${esc(c.set||'')} ${c.number?'#'+esc(c.number):''}${c.rarity?' · '+esc(c.rarity):''}</span>
+      <div class="price"><span><small>TCGplayer</small><br><span class="big">${money(c.market)}</span></span><span style="text-align:right"><small>Cardmarket</small><br>${c.cardmarket?'€'+c.cardmarket.trend.toFixed(2):'—'}</span></div>
+      ${c.marketVariant?`<small class="tag" style="font-size:12px">${esc(c.marketVariant)}</small>`:''}
+      <div class="pcline" id="pc-${i}" hidden></div>
+      <div class="mini">
+        <button class="add" data-addres="${i}">+ COLLECTION</button>
+        <a href="${links.tcg(c)}" target="_blank" rel="noopener">TCGplayer</a>
+        <a href="${links.ebay(c)}" target="_blank" rel="noopener">eBay sold</a>
+        ${pcConnected?`<button data-pcq="${i}">PriceCharting</button>`:`<a href="${links.pc(c)}" target="_blank" rel="noopener">PriceCharting</a>`}
+      </div>
+    </div>`).join('')||'<div class="searching">No cards found. Try a shorter name.</div>';
+}
+$('#cardResults').addEventListener('click',async e=>{
+  const ds=e.target.dataset;
+  if(ds.addres!=null){ const c=lastResults[+ds.addres]; addToCollection(c); }
+  if(ds.pcq!=null){ const i=+ds.pcq, c=lastResults[i], box=$('#pc-'+i); box.hidden=false; box.textContent='Checking PriceCharting…';
+    try{ const r=(await api('/api/pricecharting?q='+encodeURIComponent(q(c))))[0]; box.innerHTML=r?`PriceCharting: Ungraded <b>${money(r.ungraded)}</b> · PSA 9 <b>${money(r.grade9)}</b> · PSA 10 <b>${money(r.psa10)}</b> <a href="${esc(r.url)}" target="_blank" rel="noopener">↗</a>`:'Not found on PriceCharting'; }
+    catch(err){ box.textContent=err.message; } }
+});
+function addToCollection(c,status='In PC'){
+  data.cards.unshift({uid:crypto.randomUUID(),tcgdex:c.id?{id:c.id,lang:c.lang}:null,tcgplayerId:c.tcgplayerId||null,name:c.name,set:c.set||'',number:c.number||'',lang:c.lang==='ja'?'Japanese':'English',
+    variant:c.marketVariant||'',format:'Raw',gradingCo:'',grade:'',cert:'',condition:'NM',purchaseDate:new Date().toISOString().slice(0,10),source:'',cost:'',market:c.market??(c.cardmarket?.trend??''),asking:'',status,photo:c.small||c.image||'',updated:new Date().toISOString()});
+  save(); renderCards(); toast(`${c.name} added to your collection`);
+}
+
+/* Manual add form (same fields as the Master Database) */
+const MANUAL=[['name','Card Name'],['set','Set / Expansion'],['number','Card #'],['lang','Language',['English','Japanese','Korean','Chinese','Other']],['variant','Variant'],
+  ['format','Format',['Raw','Graded','Sealed']],['gradingCo','Grading Company',['','PSA','CGC','BGS','SGC','TAG','ACE']],['grade','Grade'],['cert','Cert Number'],
+  ['condition','Condition',['NM','LP','MP','HP','Damaged']],['purchaseDate','Purchase Date','date'],['source','Source'],['cost','Cost Basis ($)','num'],['market','Market Value ($)','num'],['asking','Asking Price ($)','num'],
+  ['status','Collection Status',STATUSES],['photo','Photo URL']];
+$('#manualForm').innerHTML=MANUAL.map(([k,l,t])=>`<label class="opt">${esc(l)}${Array.isArray(t)?`<select data-m="${k}">${t.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`:`<input data-m="${k}" ${t==='date'?'type="date"':t==='num'?'inputmode="decimal"':''}>`}</label>`).join('');
+function addManual(){
+  const c={uid:crypto.randomUUID()}; document.querySelectorAll('[data-m]').forEach(el=>c[el.dataset.m]=el.value.trim());
+  if(!c.name) return toast('Add a card name');
+  data.cards.unshift(c); save(); renderCards(); toast(`${c.name} added`);
+  document.querySelectorAll('input[data-m]').forEach(el=>el.value='');
+}
+
+/* Collection table */
+$('#cstatusFilter').innerHTML+=STATUSES.map(s=>`<option>${s}</option>`).join('');
+['input','change'].forEach(ev=>{ $('#cfilter').addEventListener(ev,renderCards); $('#cstatusFilter').addEventListener(ev,renderCards); });
+function renderCards(){
+  const C=data.cards, f=$('#cfilter').value.toLowerCase(), sf=$('#cstatusFilter').value;
+  const sum=(arr,k)=>arr.reduce((a,c)=>a+(parseFloat(c[k])||0),0), owned=C.filter(c=>c.status==='In PC'||c.status==='For Sale');
+  const val=sum(owned,'market'), cost=sum(owned,'cost'), spread=val-cost;
+  $('#cStats').innerHTML=`<span class="stat">🗃️ ${owned.length} owned · ${money(val)}</span><span class="stat">💵 Cost ${money(cost)}</span><span class="stat ${spread>=0?'up':'down'}">${spread>=0?'▲':'▼'} ${money(Math.abs(spread))}${cost?` (${(spread/cost*100).toFixed(0)}%)`:''}</span><span class="stat">🏷️ For sale ${C.filter(c=>c.status==='For Sale').length}</span><span class="stat">⭐ Want ${C.filter(c=>c.status==='Want').length}</span>`;
+  const rows=C.map((c,i)=>({c,i})).filter(({c})=>(!sf||c.status===sf)&&(!f||[c.name,c.set,c.number,c.lang,c.source].join(' ').toLowerCase().includes(f)));
+  $('#cBody').innerHTML=rows.map(({c,i})=>{
+    const m=parseFloat(c.market), k=parseFloat(c.cost), d=!isNaN(m)&&!isNaN(k)?m-k:null;
+    return `<tr>
+      <td>${c.photo?`<img src="${esc(c.photo)}" alt="" loading="lazy">`:''}</td>
+      <td class="nm"><b>${esc(c.name)}</b><span>${esc(c.set||'')} ${c.number?'#'+esc(c.number):''}</span>
+        <span class="mini" style="margin-top:3px"><a href="${links.ebay(c)}" target="_blank" rel="noopener">eBay</a><a href="${links.tcg(c)}" target="_blank" rel="noopener">TCG</a><a href="${links.pc(c)}" target="_blank" rel="noopener">PC</a></span></td>
+      <td>${esc((c.lang||'').slice(0,3).toUpperCase())}</td>
+      <td>${c.format==='Graded'?esc(`${c.gradingCo} ${c.grade}`):esc(c.format||'Raw')}</td>
+      <td><select data-ce="${i}" data-k="condition">${['NM','LP','MP','HP','Damaged'].map(o=>`<option ${o===c.condition?'selected':''}>${o}</option>`).join('')}</select></td>
+      <td><input data-ce="${i}" data-k="cost" value="${esc(c.cost)}" inputmode="decimal" style="width:80px"></td>
+      <td><b>${money(c.market)}</b>${d!=null?`<br><small class="${d>=0?'up':'down'}">${d>=0?'+':'−'}${money(Math.abs(d)).slice(1)}</small>`:''}</td>
+      <td><input data-ce="${i}" data-k="asking" value="${esc(c.asking)}" inputmode="decimal" style="width:80px"></td>
+      <td><select data-ce="${i}" data-k="status">${STATUSES.map(o=>`<option ${o===c.status?'selected':''}>${o}</option>`).join('')}</select></td>
+      <td><button class="x" data-cdel="${i}" aria-label="Remove">✕</button></td></tr>`; }).join('')||'<tr><td colspan="10">No cards yet: search above and press <b>+ COLLECTION</b>, or import your sheet.</td></tr>';
+}
+$('#cBody').addEventListener('change',e=>{ const ds=e.target.dataset; if(ds.ce==null) return; data.cards[+ds.ce][ds.k]=e.target.value; save(); if(ds.k!=='cost'&&ds.k!=='asking') renderCards(); else renderCards(); });
+$('#cBody').addEventListener('click',e=>{ const i=e.target.dataset.cdel; if(i==null) return; const c=data.cards[+i]; if(!armed(e.target,'Sure?')) return; data.cards.splice(+i,1); save(); renderCards(); });
+
+async function refreshPrices(){
+  const btn=$('#refreshBtn'), list=data.cards.filter(c=>c.tcgdex?.id); if(!list.length) return toast('Add cards from Price Check to auto-update their prices');
+  btn.classList.add('busy'); let n=0;
+  for(const c of list){ try{ const p=await api(`/api/cards/price?id=${encodeURIComponent(c.tcgdex.id)}&lang=${c.tcgdex.lang}`); const v=(c.variant&&p.tcgplayer?.find(x=>x.variant===c.variant)?.market)??p.market??p.cardmarket?.trend; if(v!=null){ c.market=+v.toFixed(2); c.updated=new Date().toISOString(); n++; } }catch{} }
+  btn.classList.remove('busy'); save(); renderCards(); toast(`Updated ${n} price${n===1?'':'s'}`);
+}
+
+/* CSV in the exact column order of the "🃏 Master Database" tab */
+const SHEET_COLS=['#','eBay Comps','TCGPlayer Comps','PriceCharting Comps','Last price sold average','Current asking price','Image Preview','Collection Status','Card Name','Set / Expansion','Card #','Language','Variant','Format','Grading Company','Grade','Cert Number','Condition','Purchase Date','Source','Cost Basis','Current Market Value','Net Spread','Potential ROI %','Stream Status','Sale Price','Sale Date','Sold?','','Sourcing Channel','Photo URL'];
+const csvCell=v=>{ v=v==null?'':String(v); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
+function exportCsv(){
+  const rows=data.cards.map((c,i)=>{ const m=parseFloat(c.market),k=parseFloat(c.cost); const r={'#':i+1,'Current asking price':c.asking,'Collection Status':SHEET_STATUS[c.status]||c.status,'Card Name':c.name,'Set / Expansion':c.set,'Card #':c.number,'Language':c.lang,'Variant':c.variant,'Format':c.format,'Grading Company':c.gradingCo,'Grade':c.grade,'Cert Number':c.cert,'Condition':c.condition,'Purchase Date':c.purchaseDate,'Source':c.source,'Cost Basis':c.cost,'Current Market Value':c.market,'Net Spread':!isNaN(m)&&!isNaN(k)?(m-k).toFixed(2):'','Potential ROI %':!isNaN(m)&&k?((m-k)/k*100).toFixed(1):'','Sold?':c.status==='Sold'?'TRUE':'FALSE','Photo URL':c.photo};
+    return SHEET_COLS.map(col=>csvCell(r[col]??'')).join(','); });
+  const blob=new Blob(['﻿'+[SHEET_COLS.map(csvCell).join(','),...rows].join('\r\n')],{type:'text/csv'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`pokehub-collection-${new Date().toISOString().slice(0,10)}.csv`; a.click(); URL.revokeObjectURL(a.href);
+  toast(`Exported ${data.cards.length} cards`);
+}
+function parseCsv(t){ const out=[]; let row=[],cell='',qd=false; for(let i=0;i<t.length;i++){ const ch=t[i]; if(qd){ if(ch==='"'){ if(t[i+1]==='"'){cell+='"';i++;} else qd=false; } else cell+=ch; } else if(ch==='"') qd=true; else if(ch===','){row.push(cell);cell='';} else if(ch==='\n'||ch==='\r'){ if(ch==='\r'&&t[i+1]==='\n') i++; row.push(cell); out.push(row); row=[]; cell=''; } else cell+=ch; } if(cell||row.length){row.push(cell);out.push(row);} return out; }
+$('#csvIn').addEventListener('change',async e=>{
+  const f=e.target.files[0]; if(!f) return; const rows=parseCsv((await f.text()).replace(/^﻿/,'')); e.target.value='';
+  const h=rows.shift()||[], col=n=>h.findIndex(x=>x.trim().toLowerCase()===n.toLowerCase()), get=(r,n)=>{ const j=col(n); return j<0?'':(r[j]||'').trim(); };
+  if(col('Card Name')<0) return toast('That CSV has no "Card Name" column');
+  const back=Object.fromEntries(Object.entries(SHEET_STATUS).map(([a,b])=>[b.toLowerCase(),a])); let n=0;
+  for(const r of rows){ const name=get(r,'Card Name'); if(!name) continue; n++;
+    data.cards.push({uid:crypto.randomUUID(),name,set:get(r,'Set / Expansion'),number:get(r,'Card #'),lang:get(r,'Language')||'English',variant:get(r,'Variant'),format:get(r,'Format')||'Raw',gradingCo:get(r,'Grading Company'),grade:get(r,'Grade'),cert:get(r,'Cert Number'),condition:get(r,'Condition')||'NM',purchaseDate:get(r,'Purchase Date'),source:get(r,'Source'),
+      cost:get(r,'Cost Basis').replace(/[$,]/g,''),market:get(r,'Current Market Value').replace(/[$,]/g,''),asking:get(r,'Current asking price').replace(/[$,]/g,''),status:back[get(r,'Collection Status').toLowerCase()]||(get(r,'Sold?').toUpperCase()==='TRUE'?'Sold':'In PC'),photo:get(r,'Photo URL')}); }
+  save(); renderCards(); toast(`Imported ${n} cards`);
+});
+
+/* PriceCharting token */
+async function loadPcStatus(){ try{ pcConnected=(await api('/api/settings')).pricecharting; }catch{} $('#pcStatus').innerHTML=pcConnected?'✅ PriceCharting connected: graded prices appear on each search result':'PriceCharting: connect your subscription for graded (PSA 9 / PSA 10) prices'; if(lastResults.length) renderResults(); }
+async function savePcToken(disconnect){ const t=disconnect?'':$('#pcToken').value.trim(); if(!disconnect&&t.length<20) return toast('Paste your full PriceCharting token'); await api('/api/settings',{pricechartingToken:t}); $('#pcToken').value=''; await loadPcStatus(); toast(disconnect?'PriceCharting disconnected':'PriceCharting connected!'); }
+function renderSheetLinks(){ data.sheets.template||=BRAND.cardSheetTemplateUrl||''; $('#sheetMine').href=data.sheets.mine||'#'; $('#sheetMine').hidden=!data.sheets.mine; $('#sheetTpl').href=data.sheets.template||'#'; $('#sheetTpl').hidden=!data.sheets.template; }
+
+/* ---------- Trainer ---------- */
+function setName(n){ data.trainer=n; $('#trainerName').textContent=n||'TRAINER'; const tg=(data.custom?.tagline||'').trim()||skin().tag; $('#brandSub').textContent=(n?n+' · ':'')+tg.toUpperCase(); $('#taglineIn').placeholder=`Leave empty to use "${skin().tag}"`; }
+function renderTrainer(){
+  $('#renameInput').value=data.trainer;
+  $('#trainerStats').innerHTML=`<span class="stat">🎮 Games ${games.filter(g=>g.ready).length}</span><span class="stat">🃏 Cards ${data.cards.filter(c=>c.status==='Have').length}</span><span class="stat">🎲 Runs ${runs.length}</span>`;
+}
+const ago=iso=>{ if(!iso) return 'never'; const m=Math.round((Date.now()-new Date(iso))/60000); return m<1?'just now':m<60?`${m} min ago`:m<1440?`${Math.round(m/60)} h ago`:new Date(iso).toLocaleDateString(); };
+async function loadBackup(){
+  try{ const b=await api('/api/backup');
+    $('#backupInfo').innerHTML=`Your saves are copied automatically when the hub starts and every 30 minutes (only if they changed).<br><b>Last backup:</b> ${esc(ago(b.last))} · <b>${b.folders}</b> snapshot${b.folders===1?'':'s'} kept (up to ${b.keep}).`;
+    $('#backupList').innerHTML=b.tracked.map(t=>`<li>${esc(t)}</li>`).join('')||'<li>No save files yet: play a game and save in-game first.</li>';
+  }catch{ $('#backupInfo').textContent='Backups need the launcher running.'; }
+}
+async function backupNow(){
+  const btn=$('#backupBtn'); btn.classList.add('busy');
+  try{ const r=await api('/api/backup',{}); toast(r.copied?`Backed up ${r.copied} save${r.copied>1?'s':''}!`:'All saves already backed up'); lcd('BACKED UP'); }
+  catch(e){ toast(e.message); } finally{ btn.classList.remove('busy'); loadBackup(); }
+}
+function rename(){ const n=$('#renameInput').value.trim().toUpperCase().slice(0,12); if(!n) return toast('Enter a name'); setName(n); save(); toast(`Hi, ${n}!`); }
+function replayIntro(){ boot(); }
+
+/* ---------- Title screen ---------- */
+let skipBoot=false, pressCb=null;
+function onPress(e){
+  if($('#boot').classList.contains('gone')) return;
+  if(e.type==='keydown' && (['Shift','Control','Alt','Meta','Tab','CapsLock'].includes(e.key) || e.target.closest?.('#nameForm'))) return;
+  if(e.type==='pointerdown' && e.target.closest('#dlg')) return;
+  if(pressCb){ const c=pressCb; pressCb=null; c(); }
+}
+document.addEventListener('keydown',onPress); $('#boot').addEventListener('pointerdown',onPress);
+const waitPress=()=>new Promise(r=>{ pressCb=r; });
+const waitOrPress=ms=>new Promise(r=>{ const t=setTimeout(()=>{ pressCb=null; r(false); },ms); pressCb=()=>{ clearTimeout(t); r(true); }; });
+async function type(el,text,speed=30){
+  el.innerHTML=''; const span=document.createElement('span'); el.appendChild(span); const cur=document.createElement('i'); cur.className='cur'; el.appendChild(cur);
+  for(const ch of text){ if(skipBoot){ span.textContent=text; break; } span.textContent+=ch; await sleep(ch===' '?speed/2:speed); }
+}
+function askName(){
+  return new Promise(res=>{
+    const f=$('#nameForm'), inp=$('#nameInput'); f.classList.add('on'); inp.value=''; inp.focus();
+    f.onsubmit=e=>{ e.preventDefault(); const n=inp.value.trim().toUpperCase().slice(0,12); if(!n){ inp.focus(); return; } f.classList.remove('on'); res(n); };
+  });
+}
+// Poké Ball opens → logo + legends fly in → PRESS START → (name the first time) → welcome → into the hub.
+// Pressing during the intro skips straight to PRESS START.
+async function boot(){
+  const B=$('#boot'), dlg=$('#dlg'), msg=$('#bootMsg'); skipBoot=false; pressCb=null;
+  B.className=''; dlg.classList.remove('on'); msg.innerHTML=''; setTitleMons();
+  await sleep(120);
+  B.classList.add('wobble'); let skipped=await waitOrPress(1050);
+  B.classList.add('lit'); if(!skipped) skipped=await waitOrPress(420);
+  B.classList.add('opened'); if(!skipped) skipped=await waitOrPress(550);
+  B.classList.add('title'); if(!skipped) await waitOrPress(1100);
+  B.classList.add('ready');
+  await waitPress();
+  B.classList.add('pressed'); await sleep(500);
+  if(!data.trainer){
+    dlg.classList.add('on');
+    await type(msg,'Hello there! Welcome to the world of POKéMON! First, what is your name?');
+    setName(await askName()); save();
+  }
+  dlg.classList.add('on');
+  await type(msg,`${skin().lead} ${data.trainer}! Your ${String(BRAND.appName||'Trainer Hub').toUpperCase()} is ready.`);
+  await sleep(1000);
+  dlg.classList.remove('on'); B.classList.add('exit'); await sleep(700);
+  B.className='gone';
+  $('#leds').classList.add('blink'); setTimeout(()=>$('#leds').classList.remove('blink'),2700);
+}
+
+/* ---------- Skins ---------- */
+const SKINS={
+  classic:{name:'Classic Pokédex',desc:'The original red Kanto Pokédex',mascot:'a:pikachu',emblem:'',tag:'FUTURE KING OF POKéMON',lead:'WELCOME,',sub:'NATIONAL HUB SYSTEM',
+    c:{red:'#dc0a2d',red2:'#b8061f',red3:'#7a0414',hi:'#ff6b83',btn:'#dc0a2d',btn3:'#7a0414',onshell:'#fdfdfd',onshell2:'#ffd1d9',accent:'#ffcb05',blue:'#30a7d7',page:'#3b1b22','logo-fill':'#ffcb05','logo-stroke':'#3c5aa6','logo-shadow':'#1f3a7a',screen:'#eef2ec',screen2:'#e3ebe0'}},
+  rocket:{name:'Team Rocket',desc:'Prepare for trouble!',mascot:'a:meowth',emblem:'R',tag:'PREPARE FOR TROUBLE!',lead:'WELCOME BACK, AGENT',sub:'TEAM ROCKET HQ TERMINAL',
+    c:{red:'#2a2a31',red2:'#1b1b20',red3:'#050506',hi:'#5a5a66',btn:'#d0102c',btn3:'#6a0716',onshell:'#ffffff',onshell2:'#ff8a9a',accent:'#ff3b55',blue:'#d0102c',page:'#3a0d14','logo-fill':'#ffffff','logo-stroke':'#d0102c','logo-shadow':'#000000',screen:'#f1eeee',screen2:'#e7e1e1'}},
+  aqua:{name:'Team Aqua',desc:'Expand the sea!',mascot:'a:sharpedo',emblem:'A',tag:'EXPAND THE SEA!',lead:'AHOY, ADMIN',sub:'TEAM AQUA HIDEOUT',
+    c:{red:'#1f5fbf',red2:'#174a96',red3:'#0b2556',hi:'#6fa8ff',btn:'#1677d6',btn3:'#0b3d73',onshell:'#ffffff',onshell2:'#bfe3ff',accent:'#6fe0ff',blue:'#38d1ff',page:'#0b2a55','logo-fill':'#ffffff','logo-stroke':'#123f86','logo-shadow':'#061a3a',screen:'#ecf4fb',screen2:'#e0ecf7'}},
+  magma:{name:'Team Magma',desc:'Expand the land!',mascot:'a:camerupt',emblem:'M',tag:'EXPAND THE LAND!',lead:'WELCOME, ADMIN',sub:'TEAM MAGMA HIDEOUT',
+    c:{red:'#b3261e',red2:'#7f1b15',red3:'#3b0b08',hi:'#ff7a5c',btn:'#3a3a3a',btn3:'#111111',onshell:'#ffffff',onshell2:'#ffc8b5',accent:'#ff9a3c',blue:'#ff5a2a',page:'#3b0f08','logo-fill':'#ff9a3c','logo-stroke':'#3a0b06','logo-shadow':'#000000',screen:'#f6efec',screen2:'#ece2de'}},
+  galactic:{name:'Team Galactic',desc:'A new universe awaits',mascot:'a:honchkrow',emblem:'G',tag:'A NEW UNIVERSE AWAITS',lead:'GREETINGS, COMMANDER',sub:'GALACTIC HQ TERMINAL',
+    c:{red:'#5d6b78',red2:'#414c56',red3:'#1d2329',hi:'#a9bccc',btn:'#2a9d9a',btn3:'#11504f',onshell:'#ffffff',onshell2:'#c9f4f2',accent:'#5ef2e6',blue:'#3be0d3',page:'#132a33','logo-fill':'#e9fbff','logo-stroke':'#2a9d9a','logo-shadow':'#0d2b2a',screen:'#eef3f5',screen2:'#e2eaee'}},
+  plasma:{name:'Team Plasma',desc:'Liberate the Pokémon!',mascot:'a:kyurem',emblem:'P',tag:'LIBERATE THE POKéMON!',lead:'HAIL, SAGE',sub:'PLASMA FRIGATE TERMINAL',
+    c:{red:'#ece6d6',red2:'#cfc6af',red3:'#8e866f',hi:'#ffffff',btn:'#2b5cad',btn3:'#16305c',onshell:'#1d2a45',onshell2:'#2b5cad',accent:'#4b84e8',blue:'#2b5cad',page:'#1e2b45','logo-fill':'#ffffff','logo-stroke':'#2b5cad','logo-shadow':'#16305c',screen:'#f6f7fb',screen2:'#ebedf5'}},
+  skull:{name:'Team Skull',desc:'We ain\'t scared of nothin\'',mascot:'a:golisopod',emblem:'☠',tag:'SKULL SQUAD ON TOP',lead:'YO,',sub:'PO TOWN TERMINAL',
+    c:{red:'#2b2b33',red2:'#1c1c22',red3:'#000000',hi:'#6a6a7a',btn:'#7a52b3',btn3:'#3b2560',onshell:'#ffffff',onshell2:'#d8c8ff',accent:'#c9a7ff',blue:'#a6a6b8',page:'#221a33','logo-fill':'#ffffff','logo-stroke':'#2b2b33','logo-shadow':'#7a52b3',screen:'#f0eff3',screen2:'#e6e4ec'}},
+  cynthia:{name:'Champion Cynthia',desc:'Sinnoh\'s legendary champion',mascot:'a:garchomp',emblem:'★',tag:'CHAMPION OF SINNOH',lead:'WELCOME, CHALLENGER',sub:'SINNOH POKéMON LEAGUE',
+    c:{red:'#1a1a1d',red2:'#0e0e10',red3:'#000000',hi:'#4a4a52',btn:'#c9a227',btn3:'#6b5410',onshell:'#f6e7b0',onshell2:'#e8c45a',accent:'#f2d16b',blue:'#e8c45a',page:'#2b2410','logo-fill':'#f2d16b','logo-stroke':'#111111','logo-shadow':'#6b5410',screen:'#f6f3ea',screen2:'#ece6d6'}},
+  lance:{name:'Dragon Master Lance',desc:'Champion of the dragons',mascot:'a:dragonite',emblem:'',tag:'DRAGON MASTER',lead:'WELCOME, DRAGON TAMER',sub:'INDIGO PLATEAU',
+    c:{red:'#9b1c2e',red2:'#6e1220',red3:'#33070e',hi:'#e2546a',btn:'#2f4fa8',btn3:'#16285a',onshell:'#ffffff',onshell2:'#ffd27a',accent:'#ffc23c',blue:'#3f7cff',page:'#2a0c18','logo-fill':'#ffc23c','logo-stroke':'#2f4fa8','logo-shadow':'#16285a',screen:'#f3eff0',screen2:'#e9e2e4'}},
+  leon:{name:'Champion Leon',desc:'The unbeatable Galar champion',mascot:'a:charizard',emblem:'',tag:'HAVE A CHAMPION TIME!',lead:'WELCOME, CHALLENGER',sub:'WYNDON STADIUM',
+    c:{red:'#7b1fa2',red2:'#5a1677',red3:'#2a0838',hi:'#c06be0',btn:'#e53935',btn3:'#7a1715',onshell:'#ffffff',onshell2:'#ffd54f',accent:'#ffd54f',blue:'#ff7043',page:'#2d0b3a','logo-fill':'#ffd54f','logo-stroke':'#b71c1c','logo-shadow':'#4a0c0c',screen:'#f4eff6',screen2:'#ebe3ef'}},
+  ash:{name:'Ash Ketchum',desc:'Gotta catch \'em all!',mascot:'a:pikachu',emblem:'',tag:'GOTTA CATCH \'EM ALL!',lead:'LET\'S GO,',sub:'PALLET TOWN',
+    c:{red:'#1f56b8',red2:'#17408a',red3:'#0a1f47',hi:'#6b9cff',btn:'#e2231a',btn3:'#7a110c',onshell:'#ffffff',onshell2:'#ffe27a',accent:'#ffde00',blue:'#ffde00',page:'#0c2350','logo-fill':'#ffde00','logo-stroke':'#e2231a','logo-shadow':'#7a110c',screen:'#f2f5fb',screen2:'#e5ebf6'}},
+  red:{name:'Trainer Red',desc:'The silent legend of Mt. Silver',mascot:'a:venusaur',emblem:'',tag:'…',lead:'…',sub:'MT. SILVER SUMMIT',
+    c:{red:'#c8102e',red2:'#8e0b21',red3:'#3e0410',hi:'#ff5470',btn:'#1e1e24',btn3:'#000000',onshell:'#ffffff',onshell2:'#ffd0d8',accent:'#ffd400',blue:'#e8e8f0',page:'#2a0710','logo-fill':'#ffffff','logo-stroke':'#1e1e24','logo-shadow':'#000000',screen:'#f4f1f1',screen2:'#e9e3e3'}},
+  blue:{name:'Rival Blue',desc:'Smell ya later!',mascot:'a:blastoise',emblem:'',tag:'SMELL YA LATER!',lead:'HEY, LOSER,',sub:'VIRIDIAN CITY GYM',
+    c:{red:'#3a4a8c',red2:'#29356a',red3:'#111833',hi:'#7d8ed6',btn:'#7a4fc9',btn3:'#3c2468',onshell:'#ffffff',onshell2:'#d6dcff',accent:'#8fd1ff',blue:'#4fb0ff',page:'#121a3a','logo-fill':'#8fd1ff','logo-stroke':'#29356a','logo-shadow':'#111833',screen:'#f1f2f9',screen2:'#e5e7f3'}},
+  misty:{name:'Misty',desc:'Cerulean\'s tomboyish mermaid',mascot:'a:starmie',emblem:'',tag:'CERULEAN GYM LEADER',lead:'WELCOME TO THE WATER,',sub:'CERULEAN CITY GYM',
+    c:{red:'#ff8a3d',red2:'#e8661b',red3:'#7a2c05',hi:'#ffc08f',btn:'#1aa6d9',btn3:'#0b5370',onshell:'#ffffff',onshell2:'#fff1c2',accent:'#ffe066',blue:'#38c8ff',page:'#06364a','logo-fill':'#ffffff','logo-stroke':'#1aa6d9','logo-shadow':'#0b5370',screen:'#f0f9fc',screen2:'#e2f1f7'}},
+  brock:{name:'Brock',desc:'The rock-solid Pewter leader',mascot:'a:onix',emblem:'',tag:'ROCK-HARD WILL',lead:'WELCOME,',sub:'PEWTER CITY GYM',
+    c:{red:'#7a5c3e',red2:'#5a432c',red3:'#271c11',hi:'#b8916a',btn:'#c4762b',btn3:'#5e3711',onshell:'#ffffff',onshell2:'#f4dcb8',accent:'#f2b84b',blue:'#a7c957',page:'#2a1d10','logo-fill':'#f2b84b','logo-stroke':'#3d2a17','logo-shadow':'#1a120a',screen:'#f6f2ec',screen2:'#ece4d9'}},
+  steven:{name:'Champion Steven',desc:'Hoenn\'s steel-type rock collector',mascot:'a:metagross',emblem:'',tag:'HOENN CHAMPION',lead:'WELCOME, CHALLENGER',sub:'EVER GRANDE CITY',
+    c:{red:'#5a6475',red2:'#3e4553',red3:'#16191f',hi:'#a8b3c7',btn:'#7b3fbf',btn3:'#3b1c60',onshell:'#ffffff',onshell2:'#d7dcff',accent:'#c7a6ff',blue:'#6ee7ff',page:'#1b1f2a','logo-fill':'#e6ecf5','logo-stroke':'#3e4553','logo-shadow':'#7b3fbf',screen:'#f1f3f6',screen2:'#e4e8ee'}},
+  giovanni:{name:'Boss Giovanni',desc:'Team Rocket\'s ruthless leader',mascot:'a:persian',emblem:'R',tag:'TEAM ROCKET BOSS',lead:'YOU DARE RETURN,',sub:'VIRIDIAN CITY GYM',
+    c:{red:'#3a2a1c',red2:'#261b11',red3:'#0b0704',hi:'#7a5c40',btn:'#b8862b',btn3:'#5c410f',onshell:'#f4e2b8',onshell2:'#d9b56a',accent:'#e0b04a',blue:'#d0102c',page:'#1e140b','logo-fill':'#e0b04a','logo-stroke':'#0b0704','logo-shadow':'#5c410f',screen:'#f5f1ea',screen2:'#ebe3d6'}},
+  n:{name:'N',desc:'King of Team Plasma',mascot:'a:zekrom',emblem:'',tag:'TRUTH & IDEALS',lead:'HELLO,',sub:'N\'S CASTLE',
+    c:{red:'#3b8f6b',red2:'#2a6b4f',red3:'#0f2c20',hi:'#87d6b1',btn:'#3b5b9f',btn3:'#1b2c52',onshell:'#ffffff',onshell2:'#d9fff0',accent:'#a6f0d0',blue:'#76d0ff',page:'#0f2a22','logo-fill':'#ffffff','logo-stroke':'#2a6b4f','logo-shadow':'#0f2c20',screen:'#eef7f3',screen2:'#e0efe8'}},
+  diantha:{name:'Champion Diantha',desc:'Kalos\' movie-star champion',mascot:'a:gardevoir',emblem:'',tag:'KALOS CHAMPION',lead:'BONJOUR,',sub:'KALOS POKéMON LEAGUE',
+    c:{red:'#f2f2f5',red2:'#d4d4dc',red3:'#8a8a99',hi:'#ffffff',btn:'#3fae6a',btn3:'#1d5634',onshell:'#2a2a33',onshell2:'#3fae6a',accent:'#ff7fbf',blue:'#3fae6a',page:'#1f2a24','logo-fill':'#ffffff','logo-stroke':'#3fae6a','logo-shadow':'#1d5634',screen:'#f7f7fa',screen2:'#ececf2'}},
+  raihan:{name:'Raihan',desc:'Hammerlocke\'s dragon-type top Gym Leader',mascot:'a:duraludon',emblem:'',tag:'DRAGON STORM',lead:'YO, RIVAL',sub:'HAMMERLOCKE STADIUM',
+    c:{red:'#1d1d24',red2:'#121217',red3:'#000000',hi:'#4a4a55',btn:'#ff7a00',btn3:'#7a3a00',onshell:'#ffffff',onshell2:'#ffd2a1',accent:'#ff9d2e',blue:'#2ec4b6',page:'#2a1505','logo-fill':'#ff9d2e','logo-stroke':'#000000','logo-shadow':'#2ec4b6',screen:'#f3f1ef',screen2:'#e8e4df'}},
+};
+const skin=()=>SKINS[data.skin]||SKINS.classic;
+function applySkin(id){
+  if(!SKINS[id]) id='classic';
+  data.skin=id; const s=SKINS[id], root=document.documentElement.style;
+  for(const [k,v] of Object.entries(s.c)) root.setProperty('--'+k,v);
+  $('#emblem').textContent=s.emblem; $('#helloMascot').src=sp(s.mascot); $('#helloLead').textContent=s.lead;
+  $('#bootSub').textContent=s.sub; setName(data.trainer);
+  document.querySelectorAll('.skin').forEach(b=>b.classList.toggle('on',b.dataset.skin===id));
+}
+function renderSkins(){
+  $('#skinGrid').innerHTML=Object.entries(SKINS).map(([id,s])=>`
+    <button class="skin" data-skin="${id}" style="--s1:${s.c.red};--s2:${s.c.red3};--sfg:${s.c.onshell}">
+      ${s.emblem?`<span class="em">${esc(s.emblem)}</span>`:''}
+      <b>${esc(s.name)}</b><small>${esc(s.desc)}</small>
+      <span class="sw"><i style="background:${s.c.btn}"></i><i style="background:${s.c.accent}"></i><i style="background:${s.c.blue}"></i></span>
+      <img src="${sp(s.mascot)}" alt="">
+    </button>`).join('');
+  document.querySelectorAll('.skin').forEach(b=>b.classList.toggle('on',b.dataset.skin===(data.skin||'classic')));
+}
+$('#skinGrid').addEventListener('click',e=>{ const b=e.target.closest('[data-skin]'); if(!b) return; applySkin(b.dataset.skin); save(); toast(`${SKINS[b.dataset.skin].name} skin on!`); });
+
+/* ---------- Brand (white-label settings from brand.json) ---------- */
+let BRAND={};
+async function loadBrand(){
+  try{ BRAND=await api('/api/brand'); }catch{ BRAND={}; }
+  const name=BRAND.appName||'Trainer Hub';
+  document.title=name; document.querySelectorAll('[data-appname]').forEach(el=>el.textContent=name);
+  if(BRAND.tagline) SKINS.classic.tag=String(BRAND.tagline).toUpperCase();
+  if(BRAND.titleSubheader) SKINS.classic.sub=String(BRAND.titleSubheader).toUpperCase();
+  const fp=BRAND.featuredPokemon||{};
+  if(Array.isArray(fp.titleScreen)&&fp.titleScreen.length===5) DEFAULT_CUSTOM.title=fp.titleScreen.map(String);
+  if(Array.isArray(fp.header)&&fp.header.length===3) DEFAULT_CUSTOM.header=fp.header.map(String);
+  const x=BRAND.extraLinks||{}, add=(arr,list)=>(list||[]).forEach(l=>l&&l.name&&l.url&&arr.push([l.name,l.desc||'',l.url,l.sprite||'poke-ball']));
+  add(CARD_LINKS,x.cards); add(TOOL_LINKS,x.tools); add(SHOP_LINKS,x.shop); add(SHOW_LINKS,x.shows);
+  const by=BRAND.creatorName?`Made by ${esc(BRAND.creatorName)}`:'', link=BRAND.creatorUrl?` · <a href="${esc(BRAND.creatorUrl)}" target="_blank" rel="noopener">${esc(BRAND.creatorUrl.replace(/^https?:\/\//,''))}</a>`:'', help=BRAND.supportUrl?` · <a href="${esc(BRAND.supportUrl)}" target="_blank" rel="noopener">Get help</a>`:'';
+  $('#credit').innerHTML=[by+link,help.replace(/^ · /,''),BRAND.version?`v${esc(BRAND.version)}`:''].filter(Boolean).join(' · ');
+  $('#setupCredit').innerHTML=$('#credit').innerHTML;
+}
+
+/* ---------- Setup ---------- */
+const DL={
+  mgba:'https://mgba.io/downloads.html', melonds:'https://melonds.kuribo64.net/downloads.php',
+  java:'https://adoptium.net/temurin/releases/?package=jre&version=17', randomizer:'https://github.com/Ajarmar/universal-pokemon-randomizer-zx/releases/latest',
+  patcher:'https://www.marcrobledo.com/RomPatcher.js/', rr:'https://patch.radicalred.net/',
+};
+const TYPES=[['original','Original game (randomizer runs)'],['radical-red','Radical Red'],['unbound','Pokémon Unbound'],['hack','Other ROM hack']];
+let setupStatus=null, scanResults=[];
+const ok=(b,yes='Found',no='Not found')=>`<span class="pill ${b?'ok':'no'}">${b?'✓ '+yes:'✗ '+no}</span>`;
+function toolRow(key,label,what){
+  const t=setupStatus[key];
+  return `<div class="toolrow"><div><b>${label}</b> ${ok(t.found)}<br><small class="tag">${t.found?esc(t.path):what}</small></div>
+    <div class="row" style="margin:6px 0 0"><a class="btn alt" href="${DL[key]}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">GET IT ↗</a>
+    <input data-path="${key}" placeholder="Installed somewhere else? Paste its path here" style="flex:3"><button class="btn alt" data-savepath="${key}">USE PATH</button></div></div>`;
+}
+async function renderSetup(force){
+  try{ setupStatus=await api('/api/setup/status'); games=await api('/api/games'); }catch{ $('#setupSteps').innerHTML='<div class="empty">Start the hub with START-TRAINER-HUB first, then refresh this page.</div>'; return; }
+  const s=setupStatus, emu=s.mgba.found||s.melonds.found, hasGames=games.length>0;
+  $('#setupProgress').innerHTML=`${ok(emu,'Emulator installed','No emulator yet')} ${ok(hasGames,`${games.length} game${games.length===1?'':'s'} added`,'No games yet')} ${ok(s.java.found&&s.randomizer.found,'Randomizer ready','Randomizer optional')}`;
+  const mac=s.os==='mac', exe=s.os==='windows'?'.exe':'';
+  $('#setupSteps').innerHTML=`
+  <details class="sec step" ${!emu?'open':''}><summary><span class="num">1</span>Install the emulators ${ok(emu,'Done','To do')}</summary><div class="stepbody">
+    <p class="tag">Emulators play the games. Get <b>mGBA</b> for Game Boy Advance games (FireRed, Emerald, Radical Red, Unbound…) and <b>melonDS</b> for DS games (HeartGold, Platinum, Black 2…). Install them normally, then press <b>Re-check</b>.${mac?' On a Mac, drag them into Applications.':''}</p>
+    ${toolRow('mgba','mGBA (GBA games)',`Not found. After installing, press Re-check, or paste the path to mGBA${exe}.`)}
+    ${toolRow('melonds','melonDS (DS games)',`Not found. After installing, press Re-check, or paste the path to melonDS${exe}.`)}
+  </div></details>
+  <details class="sec step" ${emu&&!hasGames?'open':''}><summary><span class="num">2</span>Add your games ${ok(hasGames,'Done','To do')}</summary><div class="stepbody">
+    <p class="tag">Put your <b>.gba</b> and <b>.nds</b> game files in the hub's <b>games</b> folder (or any folder) and scan it. Use game files you made from cartridges you own; none are included.</p>
+    <div class="row"><input id="scanFolder" value="${esc(s.gamesDir)}" style="flex:3"><button class="btn" onclick="scanGames()">SCAN FOLDER</button><button class="btn alt" onclick="launch('games')">OPEN GAMES FOLDER</button></div>
+    <div id="scanList"></div>
+    <h4 class="sub">YOUR GAMES</h4>
+    <div id="myGamesList">${games.map(g=>`<div class="toolrow"><div><b>${esc(g.name)}</b> <span class="pill ${g.platform==='DS'?'ds':'gba'}">${g.platform}</span> <span class="pill">${g.randomizable?'Randomizer runs':g.hackProfile&&g.hackProfile!=='hack'?'Game\'s own options':'Challenge runs'}</span> ${ok(g.ready,'Ready','Missing file or emulator')}<br><small class="tag">${esc(g.rom)}</small></div><button class="btn alt" data-rmgame="${esc(g.id)}">REMOVE</button></div>`).join('')||'<p class="tag">No games added yet.</p>'}</div>
+  </div></details>
+  <details class="sec step"><summary><span class="num">3</span>ROM hacks <small>(optional)</small></summary><div class="stepbody">
+    <p class="tag">Hacks like Radical Red or Unbound come as a <b>patch</b> you apply to your own original game. Get the patch from the hack's official page, then patch it in your browser with <a href="${DL.patcher}" target="_blank" rel="noopener">Rom Patcher JS</a> (Radical Red has an <a href="${DL.rr}" target="_blank" rel="noopener">official patcher</a>). Save the patched file into the games folder, scan in step 2, and pick the hack's name as its type.</p>
+  </div></details>
+  <details class="sec step"><summary><span class="num">4</span>Randomizer runs <small>(optional)</small> ${ok(s.java.found&&s.randomizer.found,'Ready','Not set up')}</summary><div class="stepbody">
+    <p class="tag">For streamer-style runs on original games (random evolutions, random starters…). Install <b>Java</b>, then download the <b>Universal Pokémon Randomizer ZX</b> zip and unzip it into the hub's <b>tools</b> folder. ROM hacks don't need this; they have their own options.</p>
+    ${toolRow('java','Java 17+',`Not found. Install it, then press Re-check.`)}
+    ${toolRow('randomizer','Universal Pokémon Randomizer ZX','Not found. Unzip it into the tools folder, then press Re-check.')}
+    <button class="btn alt" onclick="launch('tools')">OPEN TOOLS FOLDER</button>
+  </div></details>
+  <details class="sec step"><summary><span class="num">5</span>Card collection sheet <small>(optional)</small></summary><div class="stepbody">
+    <p class="tag">Track your cards in Google Sheets. Make your own copy of the template, then paste your copy's link here so the Cards page can open it.</p>
+    <div class="row">${data.sheets?.template?`<a class="btn" href="${esc(data.sheets.template)}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">COPY THE TEMPLATE ↗</a>`:''}<input id="mySheet" placeholder="Paste your sheet's link" value="${esc(data.sheets?.mine||'')}" style="flex:3"><button class="btn alt" onclick="saveMySheet()">SAVE</button></div>
+  </div></details>
+  <details class="sec step"><summary><span class="num">6</span>Start automatically <small>(optional)</small></summary><div class="stepbody">
+    ${s.startup.supported?`<p class="tag">Start the hub quietly whenever you sign in to Windows, so the link always works.</p><button class="btn ${s.startup.enabled?'alt':''}" onclick="toggleStartup(${!s.startup.enabled})">${s.startup.enabled?'TURN OFF AUTO-START':'START WITH WINDOWS'}</button>`
+      :`<p class="tag">On ${mac?'a Mac':'Linux'}, double-click <b>${mac?'start.command':'start.sh'}</b> whenever you want the hub, or add it to your login items.</p>`}
+  </div></details>
+  <details class="sec step"><summary><span class="num">7</span>Make it yours</summary><div class="stepbody">
+    <p class="tag">Open <b>Trainer</b> to set your name, pick a skin (villain teams, champions…) and choose which Pokémon appear on the title screen, header and tiles.</p>
+    <button class="btn alt" onclick="go('trainer')">OPEN TRAINER</button>
+  </div></details>`;
+  $('#startBanner').hidden=hasGames&&emu;
+  if(force) toast('Checked!');
+}
+async function scanGames(){
+  const folder=$('#scanFolder').value.trim(); $('#scanList').innerHTML='<div class="searching">Looking for games…</div>';
+  try{ scanResults=await api('/api/setup/scan',{folder});
+    $('#scanList').innerHTML=scanResults.length?scanResults.map((r,i)=>`<div class="toolrow"><div style="flex:1"><b>${esc(r.file)}</b> <span class="pill ${r.platform==='DS'?'ds':'gba'}">${r.platform}</span> <span class="pill">${r.sizeMB} MB</span>${r.code?` <span class="pill">${esc(r.code)}</span>`:''}
+        <div class="row" style="margin:6px 0 0"><input data-scanname="${i}" value="${esc(r.suggestedName)}" style="flex:2"><select data-scantype="${i}" style="flex:2">${TYPES.map(([v,l])=>`<option value="${v}" ${v===r.type?'selected':''}>${l}</option>`).join('')}</select>
+        ${r.alreadyAdded?'<span class="pill ok">Added</span>':`<button class="btn" data-addgame="${i}">ADD</button>`}</div></div></div>`).join('')
+      :'<div class="empty">No .gba or .nds files found there. Put your game files in that folder and scan again.</div>';
+  }catch(e){ $('#scanList').innerHTML=`<div class="empty">${esc(e.message)}</div>`; }
+}
+async function afterGamesChange(){ games=await api('/api/games'); renderGames(); renderBuilder(); renderSetup(); }
+$('#setupSteps').addEventListener('click',async e=>{
+  const ds=e.target.dataset;
+  if(ds.addgame!=null){ const i=+ds.addgame, r=scanResults[i];
+    try{ const g=await api('/api/games/add',{rom:r.rom,name:$(`[data-scanname="${i}"]`).value,type:$(`[data-scantype="${i}"]`).value}); r.alreadyAdded=true; toast(`${g.name} added!`); await afterGamesChange(); scanGames(); }catch(err){ toast(err.message); } }
+  if(ds.rmgame){ if(!armed(e.target)) return; await api('/api/games/remove',{id:ds.rmgame}); toast('Removed from the hub (the file is not deleted)'); afterGamesChange(); }
+  if(ds.savepath){ const k=ds.savepath, v=$(`[data-path="${k}"]`).value.trim(); if(!v) return toast('Paste the full path first');
+    try{ await api('/api/setup/paths',{[k]:v}); toast('Saved!'); afterGamesChange(); }catch(err){ toast(err.message); } }
+});
+function saveMySheet(){ data.sheets.mine=$('#mySheet').value.trim(); save(); renderSheetLinks(); toast('Sheet saved'); }
+async function toggleStartup(on){ try{ await api('/api/setup/startup',{enable:on}); toast(on?'Will start with Windows':'Auto-start turned off'); renderSetup(); }catch(e){ toast(e.message); } }
+
+/* ---------- Live streams (A: followed streamers, B: browse live Pokémon) ---------- */
+const PLATFORM={twitch:{label:'Twitch',color:'#9146ff'},youtube:{label:'YouTube',color:'#ff0033'},kick:{label:'Kick',color:'#2bd44d'}};
+const BROWSE_LINKS=[
+  ['Twitch: Pokémon live','Every Pokémon stream on Twitch right now','https://www.twitch.tv/search?term=pokemon','a:pikachu'],
+  ['Twitch: Pokémon TCG','Pack openings & card breaks live','https://www.twitch.tv/directory/category/pokemon-trading-card-game','a:porygon'],
+  ['Twitch: FireRed & hacks','Nuzlockes, randomizers & ROM hacks','https://www.twitch.tv/directory/category/pokemon-firered-leafgreen','a:charizard'],
+  ['YouTube: Pokémon live','Live Pokémon streams on YouTube','https://www.youtube.com/results?search_query=pokemon&sp=EgJAAQ%253D%253D','a:eevee'],
+  ['YouTube: card openings live','Live Pokémon card openings','https://www.youtube.com/results?search_query=pokemon+cards&sp=EgJAAQ%253D%253D','a:meowth'],
+  ['Kick: Pokémon','Pokémon streams on Kick','https://kick.com/search?query=pokemon','a:hitmonlee'],
+  ['TikTok LIVE: Pokémon','Pokémon lives on TikTok','https://www.tiktok.com/search/live?q=pokemon','a:jigglypuff'],
+];
+let liveState=[];
+function parseHandle(platform,v){
+  v=v.trim();
+  const m=v.match(/twitch\.tv\/([\w]+)/i)||v.match(/youtube\.com\/@([\w.-]+)/i)||v.match(/kick\.com\/([\w-]+)/i);
+  if(m){ const host=/twitch/i.test(v)?'twitch':/youtube/i.test(v)?'youtube':'kick'; return {platform:host,handle:m[1]}; }
+  return {platform,handle:v.replace(/^@/,'')};
+}
+function renderStreams(){
+  const list=(data.streamers||[]).map((s,i)=>({...s,i,...(liveState.find(x=>x.platform===s.platform&&x.handle===s.handle)||{})}))
+    .sort((a,b)=>(b.live?1:0)-(a.live?1:0));
+  $('#liveGrid').innerHTML=list.map(s=>{ const p=PLATFORM[s.platform]||{label:s.platform,color:'#888'};
+    const url=s.url||(s.platform==='twitch'?`https://www.twitch.tv/${s.handle}`:s.platform==='youtube'?`https://www.youtube.com/@${s.handle}`:`https://kick.com/${s.handle}`);
+    return `<div class="card stream ${s.live?'islive':''}">
+      <div class="lab"><b style="font-size:18px">${esc(s.name||s.handle)}</b><span class="pill" style="background:${p.color};color:#fff">${p.label}</span>${s.live?'<span class="livebadge">● LIVE</span>':`<span class="pill">${s.error?'Couldn\'t check':'Offline'}</span>`}<button class="x" data-rmstream="${s.i}" aria-label="Remove" style="margin-left:auto">✕</button></div>
+      <p class="tag">${s.live?esc(s.title||'Live now')+(s.viewers!=null?` · ${s.viewers} watching`:''):`@${esc(s.handle)}`}</p>
+      <a class="btn ${s.live?'':'alt'}" href="${esc(url)}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">${s.live?'▶ WATCH LIVE':'OPEN CHANNEL'}</a></div>`; }).join('')
+    ||'<div class="empty">No streamers yet. Add one below.</div>';
+  const n=list.filter(s=>s.live).length, t=TILES.find(x=>x.id==='watch');
+  const tile=document.querySelector('.tile[data-go="watch"] p'); if(tile) tile.textContent=n?`🔴 ${n} live now`:t.desc;
+}
+async function checkLive(){
+  if(!(data.streamers||[]).length){ renderStreams(); return; }
+  try{ liveState=await api('/api/live',{streamers:data.streamers.map(({platform,handle})=>({platform,handle}))}); $('#liveChecked').textContent=`Last checked ${new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}`; }catch{}
+  renderStreams();
+}
+$('#streamAdd').addEventListener('submit',e=>{ e.preventDefault();
+  const raw=$('#sHandle').value; if(!raw.trim()) return toast('Add the channel name or link');
+  const {platform,handle}=parseHandle($('#sPlat').value,raw); if(!/^[\w.-]{2,60}$/.test(handle)) return toast('That channel name doesn\'t look right');
+  data.streamers=[...(data.streamers||[]),{name:$('#sName').value.trim()||handle,platform,handle}]; save();
+  $('#sName').value=$('#sHandle').value=''; toast('Streamer added'); checkLive(); });
+$('#liveGrid').addEventListener('click',e=>{ const i=e.target.dataset.rmstream; if(i==null) return; if(!armed(e.target,'?')) return; data.streamers.splice(+i,1); save(); renderStreams(); });
+
+/* ---------- Start ---------- */
+(async()=>{
+  await loadBrand();
+  renderTiles(); parade(); tick(); setInterval(tick,30000);
+  $('#cardLinks').innerHTML=CARD_LINKS.map(linkCard).join('');
+  $('#toolLinks').innerHTML=TOOL_LINKS.map(linkCard).join('');
+  $('#browseLinks').innerHTML=BROWSE_LINKS.map(linkCard).join('');
+  $('#showLinks').innerHTML=SHOW_LINKS.map(linkCard).join('');
+  $('#shopLinks').innerHTML=SHOP_LINKS.map(linkCard).join('');
+  try{ data={...data,...await api('/api/data')}; games=await api('/api/games'); }
+  catch{ online=false; $('#offline').style.display='block'; }
+  data.runs??={}; cust(); migrateCards();
+  if(!Array.isArray(data.streamers)) data.streamers=(BRAND.streamers||[]).filter(s=>s&&s.platform&&s.handle).map(s=>({name:s.name||s.handle,platform:s.platform,handle:s.handle}));
+  renderTiles(); renderShowcase(); setTitleMons();
+  renderSkins(); applySkin(data.skin||BRAND.defaultSkin); renderGames(); renderCards(); renderSheetLinks(); renderBuilder(); await loadRuns();
+  loadDex(); loadPcStatus(); renderSetup(); checkLive(); setInterval(checkLive,180000);
+  const [start,startSub]=location.hash.slice(1).split('/'); if(TILES.some(t=>t.id===start)) go(start,startSub);
+  boot();
+})();
+</script>
+</body>
+</html>
