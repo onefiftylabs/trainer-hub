@@ -389,6 +389,15 @@ details.step summary .pill{font-size:12px}
 .streamadd{margin-top:12px}
 .credit{text-align:center;color:#fffa;font-size:13px;font-weight:700;margin:-14px 0 24px}
 .credit a{color:#fff}
+/* Plugins + embed mode */
+.plugbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+#plugFrame{width:100%;height:min(78vh,900px);border:3px solid var(--ink);border-radius:12px;background:#fff;display:block}
+body.embed{background:var(--screen)}
+body.embed .dex{max-width:none;margin:0;padding:0}
+body.embed .shell{border:none;border-radius:0;box-shadow:none;background:var(--screen)}
+body.embed .hinge,body.embed .controls,body.embed .credit,body.embed .bezel>.dots,body.embed .rled,body.embed .grill,body.embed .back{display:none!important}
+body.embed .bezel{margin:0;padding:0;border:none;border-radius:0;box-shadow:none;background:none}
+body.embed .screen{border:none;border-radius:0;min-height:100vh}
 </style>
 </head>
 <body>
@@ -582,6 +591,14 @@ details.step summary .pill{font-size:12px}
           <p class="tag disclaimer">This is an unofficial fan project. It is not affiliated with or endorsed by Nintendo, Game Freak, Creatures or The Pokémon Company. Pokémon names and images belong to their owners. No games are included: use game files you made from cartridges you own.</p>
         </div>
 
+        <!-- PLUGIN (another dashboard shown inside the hub) -->
+        <div class="view" id="v-plugin">
+          <div class="sechead" id="plugHead"></div>
+          <div class="plugbar"><span class="tag" id="plugDesc"></span><a class="btn alt" id="plugNewTab" target="_blank" rel="noopener" style="text-decoration:none">OPEN IN NEW TAB ↗</a></div>
+          <iframe id="plugFrame" title="Dashboard" allow="clipboard-write; fullscreen"></iframe>
+          <p class="tag" id="plugHint" style="font-size:13px;margin-top:8px">If this stays blank, the dashboard doesn't allow being shown inside another page. Use <b>Open in new tab</b>.</p>
+        </div>
+
         <!-- TRAINER -->
         <div class="view" id="v-trainer">
           <div class="sechead"></div>
@@ -713,6 +730,7 @@ function sub(name){
 }
 $('#subnav').addEventListener('click',e=>{ const b=e.target.closest('[data-sub]'); if(b) sub(b.dataset.sub); });
 function go(id,s){
+  if(String(id).startsWith('plug:')) return openPlugin(String(id).slice(5));
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+id));
   if(id==='trainer'){ renderTrainer(); loadBackup(); }
   lcd(id==='home'?'READY':(TILES.find(t=>t.id===id)?.name||'').toUpperCase());
@@ -1537,6 +1555,32 @@ $('#streamAdd').addEventListener('submit',e=>{ e.preventDefault();
   $('#sName').value=$('#sHandle').value=''; toast('Streamer added'); checkLive(); });
 $('#liveGrid').addEventListener('click',e=>{ const i=e.target.dataset.rmstream; if(i==null) return; if(!armed(e.target,'?')) return; data.streamers.splice(+i,1); save(); renderStreams(); });
 
+/* ---------- Plugins: other dashboards as tiles, and embed mode ---------- */
+// Embed mode: ?embed=1&view=watch shows one section with no title screen or Pokédex frame (for other dashboards).
+const QS=new URLSearchParams(location.search), EMBED=QS.get('embed')==='1';
+let PLUGINS=[];
+async function loadPlugins(){
+  try{ PLUGINS=await api('/api/plugins'); }catch{ PLUGINS=[]; }
+  for(const p of PLUGINS){ if(!TILES.some(t=>t.id==='plug:'+p.id)) TILES.push({id:'plug:'+p.id,name:p.name,desc:p.desc||'Dashboard',sprite:p.sprite,c:p.color,types:[['PLUGIN','normal']]}); }
+  if(PLUGINS.length) renderTiles();
+}
+function hubTheme(){ const cs=getComputedStyle(document.documentElement), keys=['red','red2','red3','btn','btn3','accent','blue','screen','screen2','ink','white','muted','sans','pix','logo'];
+  return Object.fromEntries(keys.map(k=>[k,cs.getPropertyValue('--'+k).trim()])); }
+function sayHello(frame){ try{ frame.contentWindow.postMessage({type:'trainerhub:hello',appName:document.title,trainer:data.trainer,skin:data.skin||'classic',theme:hubTheme(),api:location.origin+'/api'},'*'); }catch{} }
+function openPlugin(id){
+  const p=PLUGINS.find(x=>x.id===id); if(!p){ toast('That dashboard is not installed'); return go('home'); }
+  if(p.newTab){ window.open(p.src,'_blank','noopener'); return; }
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-plugin'));
+  $('#plugHead').innerHTML=`<button class="back" onclick="go('home')">◀ BACK</button><img class="px" src="${sp(p.sprite)}" alt=""><div><span class="no">PLUGIN${p.version?' · v'+esc(p.version):''}</span><h2>${esc(p.name.toUpperCase())}</h2></div>`;
+  $('#plugDesc').textContent=p.desc||''; $('#plugNewTab').href=p.src; $('#plugHint').hidden=!p.external;
+  const f=$('#plugFrame'); if(f.dataset.src!==p.src){ f.dataset.src=p.src; f.src=p.src; f.onload=()=>sayHello(f); } else sayHello(f);
+  lcd(p.name.toUpperCase()); if(!EMBED) history.replaceState(null,'','#plug:'+id);
+}
+// A plugin can ask for the theme again (e.g. after it reloads itself)
+addEventListener('message',e=>{ if(e.data?.type==='trainerhub:ready'){ const f=$('#plugFrame'); if(e.source===f.contentWindow) sayHello(f); } });
+// Re-send the theme when the skin changes
+const _applySkin=applySkin; applySkin=function(id){ _applySkin(id); const f=$('#plugFrame'); if(f?.src) sayHello(f); };
+
 /* ---------- Start ---------- */
 (async()=>{
   await loadBrand();
@@ -1549,10 +1593,12 @@ $('#liveGrid').addEventListener('click',e=>{ const i=e.target.dataset.rmstream; 
   try{ data={...data,...await api('/api/data')}; games=await api('/api/games'); }
   catch{ online=false; $('#offline').style.display='block'; }
   data.runs??={}; cust(); migrateCards();
-  if(!Array.isArray(data.streamers)) data.streamers=(BRAND.streamers||[]).filter(s=>s&&s.platform&&s.handle).map(s=>({name:s.name||s.handle,platform:s.platform,handle:s.handle}));
+  if(!Array.isArray(data.streamers)){ data.streamers=(BRAND.streamers||[]).filter(s=>s&&s.platform&&s.handle).map(s=>({name:s.name||s.handle,platform:s.platform,handle:s.handle})); save(); }
   renderTiles(); renderShowcase(); setTitleMons();
   renderSkins(); applySkin(data.skin||BRAND.defaultSkin); renderGames(); renderCards(); renderSheetLinks(); renderBuilder(); await loadRuns();
   loadDex(); loadPcStatus(); renderSetup(); checkLive(); setInterval(checkLive,180000);
+  await loadPlugins();
+  if(EMBED){ document.body.classList.add('embed'); $('#boot').className='gone'; go(QS.get('view')||'home',QS.get('sub')||undefined); return; }
   const [start,startSub]=location.hash.slice(1).split('/'); if(TILES.some(t=>t.id===start)) go(start,startSub);
   boot();
 })();

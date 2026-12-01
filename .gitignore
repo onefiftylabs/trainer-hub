@@ -18,3 +18,7 @@ tools/*
 # Internal build helpers (only the zip builder is shared)
 build/*
 !build/make-zip.ps1
+
+# Installed plugins are the user's own
+plugins/*
+!plugins/README.txt

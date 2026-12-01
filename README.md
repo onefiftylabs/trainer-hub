@@ -43,6 +43,12 @@ Keep the black START window open while you use the hub; closing it stops the hub
 - **Card spreadsheet**: Setup step 5 links a Google Sheets collection template. Copy it, then paste your copy's link.
 - **Live streams**: Watch → Live now. Add any Twitch, YouTube or Kick channel to see when it's live.
 
+## Plugins and embedding
+
+- **Add another dashboard as a tile:** put it in the `plugins` folder (each plugin is a folder with a `plugin.json`), then restart the hub.
+- **Show part of the hub in another dashboard:** frame `http://localhost:7777/?embed=1&view=watch` (or `view=games`, `cards`, `tools`).
+- Developer details: `docs/INTEGRATION.md` and `docs/API.md`.
+
 ## Updating
 
 When you get a new version, replace the `app` folder (and the start files) with the new ones. Keep your `data`, `games`, `runs`, `backups` and `tools` folders; they hold your stuff.

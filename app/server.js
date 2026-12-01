@@ -192,14 +192,44 @@ function setStartup(enable) {
 const send = (res, code, body, type = 'application/json') => { res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store' }); res.end(typeof body === 'string' ? body : JSON.stringify(body)); };
 const readBody = req => new Promise((ok, fail) => { let b = ''; req.on('data', c => { b += c; if (b.length > 2e6) req.destroy(); }); req.on('end', () => { try { ok(b ? JSON.parse(b) : {}); } catch (e) { fail(e); } }); });
 
+const PLUGINS_DIR = path.join(KIT, 'plugins');
+// ---------- Plugins: other dashboards shown as tiles ----------
+// Each plugin is a folder in plugins/<id>/ with a plugin.json. It is either a local web app (served here, same origin,
+// so it can call /api/*) or a link to a dashboard hosted elsewhere ("url").
+const MIME = { html: 'text/html; charset=utf-8', htm: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8',
+  json: 'application/json; charset=utf-8', map: 'application/json', txt: 'text/plain; charset=utf-8', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif',
+  svg: 'image/svg+xml', webp: 'image/webp', ico: 'image/x-icon', woff: 'font/woff', woff2: 'font/woff2', ttf: 'font/ttf', mp3: 'audio/mpeg', mp4: 'video/mp4', wasm: 'application/wasm' };
+function listPlugins() {
+  fs.mkdirSync(PLUGINS_DIR, { recursive: true });
+  return fs.readdirSync(PLUGINS_DIR, { withFileTypes: true }).filter(d => d.isDirectory() && /^[\w-]{1,40}$/.test(d.name)).map(d => {
+    const m = readJSON(path.join(PLUGINS_DIR, d.name, 'plugin.json'), null); if (!m || !m.name) return null;
+    const url = typeof m.url === 'string' && /^https?:\/\//i.test(m.url) ? m.url : null;
+    return { id: d.name, name: String(m.name).slice(0, 30), desc: String(m.desc || '').slice(0, 60), sprite: String(m.sprite || 'a:porygon2'), color: String(m.color || '#cfe3ff'),
+      src: url || `/plugins/${d.name}/${String(m.entry || 'index.html').replace(/^\/+/, '')}`, external: !!url, newTab: !!m.openInNewTab, version: m.version || '' };
+  }).filter(Boolean);
+}
+function servePlugin(req, res) {
+  const m = req.url.match(/^\/plugins\/([\w-]{1,40})(\/.*)?$/); if (!m) return false;
+  const root = path.join(PLUGINS_DIR, m[1]);
+  let rel = decodeURIComponent((m[2] || '/').split('?')[0]); if (rel.endsWith('/')) rel += (readJSON(path.join(root, 'plugin.json'), {}).entry || 'index.html');
+  const file = path.resolve(root, '.' + rel);
+  if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { send(res, 404, { error: 'not found' }); return true; }
+  res.writeHead(200, { 'Content-Type': MIME[path.extname(file).slice(1).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+  res.end(fs.readFileSync(file)); return true;
+}
+
 const server = http.createServer(async (req, res) => {
   req.rawUrl = req.url; req.url = req.url.split('?')[0];
   const host = (req.headers.host || '').split(':')[0];
   if (!['localhost', '127.0.0.1'].includes(host)) return send(res, 403, { error: 'forbidden' });
   // Write actions need a custom header, which other websites can't send cross-origin.
+  const origin = req.headers.origin;
+  if (origin && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) && req.method === 'GET' && req.url.startsWith('/api/')) res.setHeader('Access-Control-Allow-Origin', origin);
   if (req.method === 'POST' && req.headers['x-pokehub'] !== '1') return send(res, 403, { error: 'forbidden' });
   try {
     if (req.method === 'GET' && (req.url === '/' || req.url === '/index.html')) return send(res, 200, fs.readFileSync(path.join(APP, 'index.html'), 'utf8'), 'text/html; charset=utf-8');
+    if (req.method === 'GET' && req.url === '/api/plugins') return send(res, 200, listPlugins());
+    if (req.method === 'GET' && servePlugin(req, res)) return;
     if (await online.handle(req, res, send, readBody)) return;
     const asset = req.method === 'GET' && req.url.match(/^\/((?:sprites(?:\/ani)?|fonts)\/[\w-]+\.(gif|png|ttf|ico))$/);
     if (asset) { const f = path.join(APP, asset[1]); if (!fs.existsSync(f)) return send(res, 404, { error: 'not found' });

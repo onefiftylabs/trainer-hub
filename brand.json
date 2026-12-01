@@ -5,16 +5,30 @@
   "creatorName": "",
   "creatorUrl": "",
   "supportUrl": "",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "port": 7777,
   "defaultSkin": "classic",
   "featuredPokemon": {
-    "titleScreen": ["mewtwo", "dragonite", "arcanine", "ninetales", "mimikyu"],
-    "header": ["charizard", "pikachu", "gengar"]
+    "titleScreen": [
+      "mewtwo",
+      "dragonite",
+      "arcanine",
+      "ninetales",
+      "mimikyu"
+    ],
+    "header": [
+      "charizard",
+      "pikachu",
+      "gengar"
+    ]
   },
   "cardSheetTemplateUrl": "https://docs.google.com/spreadsheets/d/1mggxXX7RjlEp_WnN_-KlddJPo4qRk9tvbFL097Y_R_E/copy",
   "streamers": [
-    { "name": "Playa", "platform": "twitch", "handle": "the_poke_playa" }
+    {
+      "name": "Playa",
+      "platform": "twitch",
+      "handle": "the_poke_playa"
+    }
   ],
   "extraLinks": {
     "cards": [],
