@@ -231,9 +231,9 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && req.url === '/api/plugins') return send(res, 200, listPlugins());
     if (req.method === 'GET' && servePlugin(req, res)) return;
     if (await online.handle(req, res, send, readBody)) return;
-    const asset = req.method === 'GET' && req.url.match(/^\/((?:sprites(?:\/ani)?|fonts)\/[\w-]+\.(gif|png|ttf|ico))$/);
+    const asset = req.method === 'GET' && req.url.match(/^\/((?:sprites(?:\/ani)?|fonts|media)\/[\w.-]+\.(gif|png|ttf|ico|mp3|ogg|m4a|wav))$/);
     if (asset) { const f = path.join(APP, asset[1]); if (!fs.existsSync(f)) return send(res, 404, { error: 'not found' });
-      res.writeHead(200, { 'Content-Type': { gif: 'image/gif', png: 'image/png', ttf: 'font/ttf', ico: 'image/x-icon' }[asset[2]], 'Cache-Control': 'max-age=86400' }); return res.end(fs.readFileSync(f)); }
+      res.writeHead(200, { 'Content-Type': { gif: 'image/gif', png: 'image/png', ttf: 'font/ttf', ico: 'image/x-icon', mp3: 'audio/mpeg', ogg: 'audio/ogg', m4a: 'audio/mp4', wav: 'audio/wav' }[asset[2]], 'Cache-Control': 'max-age=86400' }); return res.end(fs.readFileSync(f)); }
     if (req.method === 'GET' && req.url === '/favicon.ico') { res.writeHead(200, { 'Content-Type': 'image/x-icon' }); return res.end(fs.readFileSync(path.join(APP, 'pokehub.ico'))); }
 
     if (req.method === 'GET' && req.url === '/api/brand') return send(res, 200, brand());

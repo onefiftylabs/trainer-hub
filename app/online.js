@@ -114,7 +114,7 @@ async function liveStatus(platform, handle) {
 // ---------- Router ----------
 async function handle(req, res, send, readBody) {
   const u = new URL(req.rawUrl || req.url, 'http://x'), p = u.pathname;
-  const ani = req.method === 'GET' && p.match(/^\/sprites\/ani\/([a-z0-9]+)\.gif$/);
+  const ani = req.method === 'GET' && p.match(/^\/sprites\/ani\/([a-z0-9]+(?:-[a-z0-9]+)?)\.gif$/);
   if (ani) {
     const f = await ensureSprite(ani[1]).catch(() => null);
     if (!f) { res.writeHead(404); res.end(); return true; }
