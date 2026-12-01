@@ -29,7 +29,7 @@ For ROM-hack runs, `options` is `{ "inGame": { ... } }` and `hack` is `true`. No
 
 ### `GET /api/data`: the user's saved hub data
 ```json
-{ "trainer": "HUNTER", "skin": "classic",
+{ "trainer": "ASH", "skin": "classic",
   "custom": { "title": ["mewtwo", "..."], "header": ["charizard", "pikachu", "gengar"], "tiles": {}, "tagline": "" },
   "cards": [{ "uid": "…", "name": "Umbreon EX", "set": "Fates Collide", "number": "119", "lang": "English", "variant": "holofoil",
               "format": "Raw", "condition": "NM", "cost": "120", "market": 150.81, "asking": "", "status": "In PC", "photo": "https://…" }],
@@ -73,4 +73,4 @@ Example from Node:
 await fetch('http://localhost:7777/api/launch', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PokeHub': '1' }, body: JSON.stringify({ id: 'firered' }) });
 ```
 
-**Writing `/api/data` from a plugin:** keep your own data under one key (for example `data.plugins['zach-dashboard']`), so you never overwrite the hub's fields.
+**Writing `/api/data` from a plugin:** keep your own data under one key (for example `data.plugins['my-dashboard']`), so you never overwrite the hub's fields.
