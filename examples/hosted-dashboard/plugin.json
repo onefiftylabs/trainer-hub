@@ -1,0 +1,10 @@
+{
+  "name": "My Dashboard",
+  "desc": "Opens a dashboard hosted elsewhere",
+  "sprite": "a:rotom",
+  "color": "#ffd9a0",
+  "url": "http://localhost:3000",
+  "openInNewTab": false,
+  "version": "1.0.0"
+}
+

@@ -1,0 +1,8 @@
+{
+  "name": "Hello Hub",
+  "desc": "Example dashboard plugin",
+  "sprite": "a:porygon2",
+  "color": "#cfe3ff",
+  "entry": "index.html",
+  "version": "1.0.0"
+}

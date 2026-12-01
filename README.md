@@ -47,7 +47,7 @@ Keep the black START window open while you use the hub; closing it stops the hub
 
 - **Add another dashboard as a tile:** put it in the `plugins` folder (each plugin is a folder with a `plugin.json`), then restart the hub.
 - **Show part of the hub in another dashboard:** frame `http://localhost:7777/?embed=1&view=watch` (or `view=games`, `cards`, `tools`).
-- Developer details: `docs/INTEGRATION.md` and `docs/API.md`.
+- Developer details: `docs/INTEGRATION.md`, `docs/API.md` and the examples in `examples/`. Using an AI coding assistant? Point it at this repo; `AGENTS.md` tells it how to build and test a plugin.
 
 ## Updating
 

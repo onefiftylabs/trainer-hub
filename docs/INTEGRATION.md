@@ -9,8 +9,8 @@ Connect another dashboard and Trainer Hub, both ways:
 |---|---|
 | `START-HERE.md` | This guide |
 | `API.md` | Every hub endpoint with example responses |
-| `plugin-template/hello-hub/` | A working example plugin: reads the hub's data, follows its skin, launches a game. Copy it to start. |
-| `plugin-template/hosted-dashboard/` | A plugin that just points at a dashboard you host somewhere (one JSON file) |
+| `examples/hello-hub/` | A working example plugin: reads the hub's data, follows its skin, launches a game. Copy it to start. |
+| `examples/hosted-dashboard/` | A plugin that just points at a dashboard you host somewhere (one JSON file) |
 
 ## 0. Run the hub locally
 
@@ -50,7 +50,7 @@ Trainer Hub/plugins/my-dashboard/
 ### Two kinds of plugin
 
 1. **Local files (recommended).** The hub serves your folder at `/plugins/<id>/`. That's the **same origin as the hub**, so your code can call the hub API with plain `fetch('/api/...')`, including actions such as launching a game. Build your dashboard as static files (any framework that builds to plain HTML/JS/CSS works: Vite, React, Svelte…). Use **relative paths** for assets (`./app.js`, or set Vite `base: './'`).
-2. **Hosted elsewhere.** Instead of `entry`, set `"url": "https://your-dashboard…"` (see `plugin-template/hosted-dashboard`). The hub shows it in a frame. Your site must allow being framed (no `X-Frame-Options: DENY` and no `frame-ancestors` that blocks localhost). If it can't be framed, set `"openInNewTab": true` and the tile opens it in a new tab instead. A hosted dashboard can **read** the hub API from the browser only when it runs on `http://localhost:<port>` (see section 2B); actions are same-origin only.
+2. **Hosted elsewhere.** Instead of `entry`, set `"url": "https://your-dashboard…"` (see `examples/hosted-dashboard`). The hub shows it in a frame. Your site must allow being framed (no `X-Frame-Options: DENY` and no `frame-ancestors` that blocks localhost). If it can't be framed, set `"openInNewTab": true` and the tile opens it in a new tab instead. A hosted dashboard can **read** the hub API from the browser only when it runs on `http://localhost:<port>` (see section 2B); actions are same-origin only.
 
 ### Match the hub's look (optional but nice)
 
@@ -65,7 +65,7 @@ addEventListener('message', e => {
 parent.postMessage({ type: 'trainerhub:ready' }, '*'); // ask for it again any time
 ```
 
-It's sent again whenever the user changes skin (Team Rocket, Cynthia…). `hello-hub/index.html` shows the full pattern.
+It's sent again whenever the user changes skin (Team Rocket, Cynthia…). `examples/hello-hub/index.html` shows the full pattern.
 
 ## 2. Put the hub inside your dashboard
 

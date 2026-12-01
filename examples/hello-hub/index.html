@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hello Hub</title>
+<style>
+  /* Defaults; the hub sends its real skin colors after load (see "trainerhub:hello" below) */
+  :root{ --btn:#dc0a2d; --btn3:#7a0414; --accent:#ffcb05; --screen:#eef2ec; --ink:#16161a; --white:#fdfdfd; --muted:#4d5361; --sans:'Nunito',system-ui,sans-serif; }
+  *{box-sizing:border-box}
+  body{margin:0;padding:18px;font-family:var(--sans);background:var(--screen);color:var(--ink)}
+  h1{margin:0 0 4px;font-size:24px}
+  .muted{color:var(--muted);font-weight:700}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:14px 0}
+  .card{background:var(--white);border:3px solid var(--ink);border-radius:12px;padding:12px;box-shadow:0 4px 0 #0002}
+  .card b{display:block;font-size:17px}
+  .pill{display:inline-block;font-size:12px;font-weight:900;padding:2px 8px;border:2px solid var(--ink);border-radius:99px;margin-top:6px}
+  .live{background:#e0002a;color:#fff;border-color:#e0002a}
+  button{font:inherit;font-weight:900;text-transform:uppercase;padding:10px 14px;border:3px solid var(--ink);border-radius:10px;background:var(--btn);color:#fff;box-shadow:0 4px 0 var(--btn3);cursor:pointer}
+  code{background:#0001;padding:1px 5px;border-radius:5px}
+</style>
+</head>
+<body>
+  <h1>👋 Hello, <span id="trainer">trainer</span>!</h1>
+  <p class="muted">This is an example plugin running inside the hub. It reads the hub's data from <code>/api</code> and follows its skin.</p>
+
+  <h2>Your games</h2>
+  <div class="grid" id="games"></div>
+
+  <h2>Your runs</h2>
+  <div class="grid" id="runs"></div>
+
+  <h2>Streamers you follow</h2>
+  <div class="grid" id="live"></div>
+
+  <button id="play" hidden>▶ Launch your first game</button>
+
+<script>
+// ---- 1. Theme + trainer name from the hub (sent with postMessage after this page loads) ----
+addEventListener('message', e => {
+  if (e.data?.type !== 'trainerhub:hello') return;
+  for (const [k, v] of Object.entries(e.data.theme || {})) if (v) document.documentElement.style.setProperty('--' + k, v);
+  document.getElementById('trainer').textContent = e.data.trainer || 'trainer';
+});
+parent.postMessage({ type: 'trainerhub:ready' }, '*'); // ask for the theme (also works if the hub already sent it)
+
+// ---- 2. Read the hub's data. Same origin inside the hub, so plain fetch works. ----
+const api = (p, body) => fetch('/api' + p, body ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PokeHub': '1' }, body: JSON.stringify(body) } : {}).then(r => r.json());
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+(async () => {
+  const [games, runs, data] = await Promise.all([api('/games'), api('/runs'), api('/data')]);
+  document.getElementById('games').innerHTML = games.map(g => `<div class="card"><b>${esc(g.name)}</b><span class="muted">${esc(g.platform)} · ${g.ready ? 'ready' : 'missing file'}</span></div>`).join('') || '<p class="muted">No games yet.</p>';
+  document.getElementById('runs').innerHTML = runs.map(r => `<div class="card"><b>${esc(r.name)}</b><span class="muted">${esc(r.baseName)} · ${new Date(r.created).toLocaleDateString()}</span></div>`).join('') || '<p class="muted">No runs yet.</p>';
+
+  // ---- 3. Live status (a POST, so it needs the X-PokeHub header; only works inside the hub) ----
+  const live = await api('/live', { streamers: (data.streamers || []).map(({ platform, handle }) => ({ platform, handle })) });
+  document.getElementById('live').innerHTML = live.map(s => `<div class="card"><b>${esc(s.handle)}</b><span class="pill ${s.live ? 'live' : ''}">${s.live ? '● LIVE' : 'offline'}</span>${s.title ? `<div class="muted">${esc(s.title)}</div>` : ''}</div>`).join('') || '<p class="muted">Not following anyone yet.</p>';
+
+  // ---- 4. Actions: launch a game ----
+  if (games[0]) { const b = document.getElementById('play'); b.hidden = false; b.onclick = () => api('/launch', { id: games[0].id }); }
+})();
+</script>
+</body>
+</html>
