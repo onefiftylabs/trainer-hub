@@ -32,7 +32,7 @@ The `<id>` is the folder name: letters, numbers, `-` and `_` only.
 7. Deliver the plugin as a zip of `plugins/<id>/` (the folder that contains `plugin.json`). To install it, someone unzips it into their hub's `plugins` folder and restarts.
 
 ## Rules
-- **Never add game files** (`.gba`, `.nds`, ROMs), Nintendo/Pokémon images, fonts, API keys or personal data to the repo or a plugin. Sprites are downloaded at runtime from public sources.
+- **Never add game files** (`.gb`, `.gbc`, `.gba`, `.nds`, ROMs), Nintendo/Pokémon images, fonts, API keys or personal data to the repo or a plugin. Sprites are downloaded at runtime from public sources.
 - **Don't commit** `data/`, `runs/`, `backups/`, `plugins/<id>/` (user installs), `app/sprites/` or zips; `.gitignore` already covers them.
 - **Changes to the hub itself** (`app/`): keep the zero-dependency Node server; keep POST endpoints behind the `X-PokeHub` header; don't use `confirm()`/`alert()` (embedded browsers block them). Use the existing `armed(button)` click-twice pattern.
 - **Packaging a release:** `powershell -File build/make-zip.ps1` (bump `version` in `brand.json` first).

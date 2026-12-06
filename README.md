@@ -15,7 +15,7 @@ Your Pokémon home base: launch your games, build randomizer and Nuzlocke runs, 
    If it says you need **Node.js**, install the free "LTS" version from [nodejs.org](https://nodejs.org/en/download), then start it again.
 3. Your browser opens the hub at **http://localhost:7777**. Press any key on the title screen and enter your trainer name.
 4. Open the **Setup** tile and follow the steps:
-   1. Install the emulators: **mGBA** (Game Boy Advance) and **melonDS** (DS).
+   1. Install the emulators: **mGBA** (Game Boy, Game Boy Color and Game Boy Advance) and **melonDS** (DS).
    2. Put your game files in the **games** folder and click **Scan folder**, then **Add**.
 
 That's it: press **▶ Play** on any game.
@@ -27,7 +27,7 @@ Keep the black START window open while you use the hub; closing it stops the hub
 | Folder / file | What it's for |
 |---|---|
 | `START-TRAINER-HUB.cmd`, `start.command`, `start.sh` | Start the hub (Windows, Mac, Linux) |
-| `games/` | Put your `.gba` and `.nds` game files here |
+| `games/` | Put your `.gb`, `.gbc`, `.gba` and `.nds` game files here |
 | `tools/` | Optional extras, such as the Universal Pokémon Randomizer (Setup step 4) |
 | `data/` | Your settings, cards, notes and runs (created on first start). **Back this up** if you move computers. |
 | `runs/` | Game copies made for your runs, each with its own save |

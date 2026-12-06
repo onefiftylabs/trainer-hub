@@ -125,7 +125,7 @@ h4.sub{font-family:var(--pix);font-size:12px;margin:24px 0 12px;color:var(--mute
 .game .hero h3{margin:0;font-size:21px;font-weight:900;color:#fff;text-shadow:2px 2px 0 var(--ink),-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink)}
 .meta{display:flex;gap:6px;flex-wrap:wrap}
 .pill{font-size:12px;font-weight:900;padding:3px 10px;border:2px solid var(--ink);border-radius:99px;background:#fff}
-.pill.gba{background:#e6dcff}.pill.ds{background:#d7f0ff}.pill.ok{background:#d6f5db}.pill.no{background:#ffe0e0}
+.pill.gba{background:#e6dcff}.pill.gb{background:#fff1a8}.pill.ds{background:#d7f0ff}.pill.ok{background:#d6f5db}.pill.no{background:#ffe0e0}
 .tag{color:var(--muted);font-size:15px;font-weight:700;margin:0;line-height:1.45}
 .btn{font-family:var(--sans);font-weight:900;font-size:15px;letter-spacing:.6px;text-transform:uppercase;padding:12px 14px;border:3px solid var(--ink);border-radius:10px;background:var(--btn);color:#fff;cursor:pointer;box-shadow:0 4px 0 var(--btn3);transition:transform .05s}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--btn3)}
@@ -723,7 +723,7 @@ function toast(msg){ const t=$('#toast'); t.querySelector('span').textContent=ms
 /* ---------- Tiles (the Pokédex entries) ---------- */
 const TYPE={fire:'#f08030',ghost:'#705898',normal:'#a8a878',electric:'#f8c000',psychic:'#f85888',steel:'#8a8aa8',water:'#6890f0',grass:'#78c850',dark:'#705848',dragon:'#7038f8'};
 const TILES=[
-  {id:'games',   name:'Play',      desc:'Games, runs & challenges', sprite:'a:mewtwo',    c:'#d9b8ff', types:[['PLAY','psychic'],['GBA·DS','dragon']]},
+  {id:'games',   name:'Play',      desc:'Games, runs & challenges', sprite:'a:mewtwo',    c:'#d9b8ff', types:[['PLAY','psychic'],['GB·GBA·DS','dragon']]},
   {id:'cards',   name:'Cards',     desc:'Prices & your collection', sprite:'a:ninetales', c:'#ffe3a3', types:[['TCG','fire'],['$$$','electric']]},
   {id:'tools',   name:'Tools',     desc:'Guides, calcs & patchers', sprite:'a:mimikyu',   c:'#f2e3a6', types:[['INFO','ghost'],['CALC','steel']]},
   {id:'watch',   name:'Watch',     desc:'Live streams, shows & shopping',     sprite:'a:arcanine',  c:'#ffbf8a', types:[['LIVE','fire']]},
@@ -810,7 +810,7 @@ function renderGames(){
   $('#gameGrid').innerHTML=games.map(g=>`
     <div class="card game" style="--c:${esc(g.color)}">
       <div class="hero"><img class="px" src="${sp(g.sprite||'poke-ball')}" alt=""><h3>${esc(g.name)}</h3></div>
-      <div class="meta"><span class="pill ${g.platform==='DS'?'ds':'gba'}">${esc(g.platform)}</span><span class="pill ${g.ready?'ok':'no'}">${g.ready?'Ready':'Not set up'}</span></div>
+      <div class="meta"><span class="pill ${g.platform==='DS'?'ds':/^GB/.test(g.platform)&&g.platform!=='GBA'?'gb':'gba'}">${esc(g.platform)}</span><span class="pill ${g.ready?'ok':'no'}">${g.ready?'Ready':'Not set up'}</span></div>
       <p class="tag">${esc(g.tag)}</p>
       <textarea placeholder="Progress notes (badges, team, where you left off)…" data-note="${esc(g.id)}">${esc(data.notes[g.id]||'')}</textarea>
       <div class="links">${(g.links||[]).map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}</div>
@@ -1183,7 +1183,7 @@ function renderRuns(){
     const L=d.nuzlocke, c=st=>L.filter(e=>e.status===st).length;
     return `<div class="card game runcard" data-run="${esc(r.id)}" style="--c:${esc(base?.color||'#888')}">
       <div class="hero"><img class="px" src="${sp(base?.sprite||151)}" alt=""><div><h3>${esc(r.name)}</h3></div></div>
-      <div class="meta"><span class="pill ${r.platform==='DS'?'ds':'gba'}">${esc(r.baseName)}</span><span class="pill ${r.ready?'ok':'no'}">${r.ready?'Ready':'File missing'}</span><span class="pill">${new Date(r.created).toLocaleDateString()}</span></div>
+      <div class="meta"><span class="pill ${r.platform==='DS'?'ds':/^GB/.test(r.platform)&&r.platform!=='GBA'?'gb':'gba'}">${esc(r.baseName)}</span><span class="pill ${r.ready?'ok':'no'}">${r.ready?'Ready':'File missing'}</span><span class="pill">${new Date(r.created).toLocaleDateString()}</span></div>
       <div class="chips">${s.map(x=>`<span class="chip">${esc(x)}</span>`).join('')||'<span class="chip">Vanilla</span>'}${(r.rules||[]).map(x=>`<span class="chip rule">${esc(RULE_NAME[x]||x)}</span>`).join('')}</div>
       ${r.hack?`<p class="recnote">🎮 <b>First time?</b> Choose <b>New Game</b>${s.length?` and pick: ${esc(hackSummary(r.base,ig).join(', '))}`:''}. This run has its own save, separate from your normal ${esc(r.baseName)} save.</p>`:''}
       <textarea placeholder="Run notes (badges, team, deaths)…" data-runnote="${esc(r.id)}">${esc(d.notes)}</textarea>
@@ -1517,11 +1517,11 @@ async function renderSetup(force){
     ${toolRow('melonds','melonDS (DS games)',`Not found. After installing, press Re-check, or paste the path to melonDS${exe}.`)}
   </div></details>
   <details class="sec step" ${emu&&!hasGames?'open':''}><summary><span class="num">2</span>Add your games ${ok(hasGames,'Done','To do')}</summary><div class="stepbody">
-    <p class="tag">Put your <b>.gba</b> and <b>.nds</b> game files in the hub's <b>games</b> folder (or any folder) and scan it. Use game files you made from cartridges you own; none are included.</p>
+    <p class="tag">Put your <b>.gba</b>, <b>.nds</b>, <b>.gb</b> and <b>.gbc</b> game files in the hub's <b>games</b> folder (or any folder) and scan it. Use game files you made from cartridges you own; none are included.</p>
     <div class="row"><input id="scanFolder" value="${esc(s.gamesDir)}" style="flex:3"><button class="btn" onclick="scanGames()">SCAN FOLDER</button><button class="btn alt" onclick="launch('games')">OPEN GAMES FOLDER</button></div>
     <div id="scanList"></div>
     <h4 class="sub">YOUR GAMES</h4>
-    <div id="myGamesList">${games.map(g=>`<div class="toolrow"><div><b>${esc(g.name)}</b> <span class="pill ${g.platform==='DS'?'ds':'gba'}">${g.platform}</span> <span class="pill">${g.randomizable?'Randomizer runs':g.hackProfile&&g.hackProfile!=='hack'?'Game\'s own options':'Challenge runs'}</span> ${ok(g.ready,'Ready','Missing file or emulator')}<br><small class="tag">${esc(g.rom)}</small></div><button class="btn alt" data-rmgame="${esc(g.id)}">REMOVE</button></div>`).join('')||'<p class="tag">No games added yet.</p>'}</div>
+    <div id="myGamesList">${games.map(g=>`<div class="toolrow"><div><b>${esc(g.name)}</b> <span class="pill ${g.platform==='DS'?'ds':/^GB/.test(g.platform)&&g.platform!=='GBA'?'gb':'gba'}">${g.platform}</span> <span class="pill">${g.randomizable?'Randomizer runs':g.hackProfile&&g.hackProfile!=='hack'?'Game\'s own options':'Challenge runs'}</span> ${ok(g.ready,'Ready','Missing file or emulator')}<br><small class="tag">${esc(g.rom)}</small></div><button class="btn alt" data-rmgame="${esc(g.id)}">REMOVE</button></div>`).join('')||'<p class="tag">No games added yet.</p>'}</div>
   </div></details>
   <details class="sec step"><summary><span class="num">3</span>ROM hacks <small>(optional)</small></summary><div class="stepbody">
     <p class="tag">Hacks like Radical Red or Unbound come as a <b>patch</b> you apply to your own original game. Get the patch from the hack's official page, then patch it in your browser with <a href="${DL.patcher}" target="_blank" rel="noopener">Rom Patcher JS</a> (Radical Red has an <a href="${DL.rr}" target="_blank" rel="noopener">official patcher</a>). Save the patched file into the games folder, scan in step 2, and pick the hack's name as its type.</p>
@@ -1550,10 +1550,10 @@ async function renderSetup(force){
 async function scanGames(){
   const folder=$('#scanFolder').value.trim(); $('#scanList').innerHTML='<div class="searching">Looking for games…</div>';
   try{ scanResults=await api('/api/setup/scan',{folder});
-    $('#scanList').innerHTML=scanResults.length?scanResults.map((r,i)=>`<div class="toolrow"><div style="flex:1"><b>${esc(r.file)}</b> <span class="pill ${r.platform==='DS'?'ds':'gba'}">${r.platform}</span> <span class="pill">${r.sizeMB} MB</span>${r.code?` <span class="pill">${esc(r.code)}</span>`:''}
+    $('#scanList').innerHTML=scanResults.length?scanResults.map((r,i)=>`<div class="toolrow"><div style="flex:1"><b>${esc(r.file)}</b> <span class="pill ${r.platform==='DS'?'ds':/^GB/.test(r.platform)&&r.platform!=='GBA'?'gb':'gba'}">${r.platform}</span> <span class="pill">${r.sizeMB} MB</span>${r.code?` <span class="pill">${esc(r.code)}</span>`:''}
         <div class="row" style="margin:6px 0 0"><input data-scanname="${i}" value="${esc(r.suggestedName)}" style="flex:2"><select data-scantype="${i}" style="flex:2">${TYPES.map(([v,l])=>`<option value="${v}" ${v===r.type?'selected':''}>${l}</option>`).join('')}</select>
         ${r.alreadyAdded?'<span class="pill ok">Added</span>':`<button class="btn" data-addgame="${i}">ADD</button>`}</div></div></div>`).join('')
-      :'<div class="empty">No .gba or .nds files found there. Put your game files in that folder and scan again.</div>';
+      :'<div class="empty">No .gba, .nds, .gb or .gbc files found there. Put your game files in that folder and scan again.</div>';
   }catch(e){ $('#scanList').innerHTML=`<div class="empty">${esc(e.message)}</div>`; }
 }
 async function afterGamesChange(){ games=await api('/api/games'); renderGames(); renderBuilder(); renderSetup(); }

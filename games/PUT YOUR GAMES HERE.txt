@@ -1,2 +1,2 @@
-Put your .gba and .nds game files in this folder, then open Setup in the hub and click Scan folder.
+Put your .gb, .gbc, .gba and .nds game files in this folder, then open Setup in the hub and click Scan folder.
 Only use game files you made from cartridges you own.

@@ -73,8 +73,20 @@ const KNOWN = { BPR: ['FireRed', 'charizard'], BPG: ['LeafGreen', 'venusaur'], B
 const HACK_WORDS = [[/radical/i, 'Radical Red', 'radical-red', 'hydreigon'], [/unbound/i, 'Pokémon Unbound', 'unbound', 'lucario'], [/gamma/i, 'Gamma Emerald', 'hack', 'rayquaza'],
   [/inclement/i, 'Inclement Emerald', 'hack', 'rayquaza'], [/sacred/i, 'Sacred Gold', 'hack', 'typhlosion'], [/storm/i, 'Storm Silver', 'hack', 'lugia'], [/renegade/i, 'Renegade Platinum', 'hack', 'giratina'],
   [/volt/i, 'Volt White', 'hack', 'zekrom'], [/blaze/i, 'Blaze Black', 'hack', 'reshiram'], [/crystal\s*clear/i, 'Crystal Clear', 'hack', 'suicune'], [/emerald\s*rogue/i, 'Emerald Rogue', 'hack', 'rayquaza']];
+// Game Boy headers have no game code, so originals are recognised by their internal title.
+const KNOWN_GB = [[/^POKEMON RED/, 'Red', 'charizard'], [/^POKEMON BLUE/, 'Blue', 'blastoise'], [/^POKEMON YELLOW/, 'Yellow', 'pikachu'],
+  [/^POKEMON GREEN/, 'Green', 'venusaur'], [/^POKEMON_GLD/, 'Gold', 'hooh'], [/^POKEMON_SLV/, 'Silver', 'lugia'], [/^PM_CRYSTAL/, 'Crystal', 'suicune']];
+function inspectGameBoy(file, buf) {
+  const size = fs.statSync(file).size, title = buf.toString('latin1', 0x134, 0x144).replace(/[\0\x80-\xff]/g, '').trim();
+  const k = KNOWN_GB.find(([re]) => re.test(title)), hackWord = HACK_WORDS.find(([re]) => re.test(path.basename(file)));
+  const looksHack = !!hackWord || /patched|hack/i.test(path.basename(file)) || (k && size > 2 * 1024 * 1024);
+  return { rom: file, file: path.basename(file), platform: /\.gbc$/i.test(file) ? 'GBC' : 'GB', title, code: k ? 'GB-' + k[1].toUpperCase() : 'GB', sizeMB: Math.round(size / 1048576),
+    suggestedName: hackWord ? hackWord[1] : k ? k[1] : path.basename(file).replace(/\.gbc?$/i, ''), type: hackWord ? hackWord[2] : looksHack || !k ? 'hack' : 'original',
+    sprite: hackWord ? hackWord[3] : k ? k[2] : 'pikachu', canRandomize: !!k && !looksHack, knownName: k?.[1] };
+}
 function inspectRom(file) {
-  const fd = fs.openSync(file, 'r'), buf = Buffer.alloc(0xC0); fs.readSync(fd, buf, 0, 0xC0, 0); fs.closeSync(fd);
+  const fd = fs.openSync(file, 'r'), buf = Buffer.alloc(0x150); fs.readSync(fd, buf, 0, 0x150, 0); fs.closeSync(fd);
+  if (/\.gbc?$/i.test(file)) return inspectGameBoy(file, buf);
   const isGba = /\.gba$/i.test(file), size = fs.statSync(file).size;
   const title = buf.toString('latin1', isGba ? 0xA0 : 0x00, isGba ? 0xAC : 0x0C).replace(/\0/g, '').trim();
   const code = buf.toString('latin1', isGba ? 0xAC : 0x0C, isGba ? 0xB0 : 0x10).replace(/\0/g, '');
@@ -84,15 +96,15 @@ function inspectRom(file) {
   const looksHack = !!hackWord || /patched|hack/i.test(path.basename(file)) || (isGba && size > 16 * 1024 * 1024);
   const type = hackWord ? hackWord[2] : looksHack ? 'hack' : known ? 'original' : 'hack';
   return { rom: file, file: path.basename(file), platform: isGba ? 'GBA' : 'DS', title, code, sizeMB: Math.round(size / 1048576),
-    suggestedName: hackWord ? hackWord[1] : known ? known[0] : path.basename(file).replace(/\.(gba|nds)$/i, ''), type,
+    suggestedName: hackWord ? hackWord[1] : known ? known[0] : path.basename(file).replace(/\.(gba|gbc?|nds)$/i, ''), type,
     sprite: hackWord ? hackWord[3] : known ? known[1] : 'pikachu', canRandomize: !!known && !looksHack };
 }
 function scanFolder(folder) {
   if (!exists(folder) || !fs.statSync(folder).isDirectory()) throw new Error('Folder not found: ' + folder);
   const cfg = readJSON(CONFIG, {}), added = new Set((cfg.games || []).map(g => path.resolve(g.rom)));
-  return globDir(folder, n => /\.(gba|nds)$/i.test(n), 4).slice(0, 200).map(f => { try { return { ...inspectRom(f), alreadyAdded: added.has(path.resolve(f)) }; } catch { return null; } }).filter(Boolean);
+  return globDir(folder, n => /\.(gba|gbc?|nds)$/i.test(n), 4).slice(0, 200).map(f => { try { return { ...inspectRom(f), alreadyAdded: added.has(path.resolve(f)) }; } catch { return null; } }).filter(Boolean);
 }
-const COLORS = { GBA: ['#e3350d', '#f08030', '#5b3fa8', '#3c8d3a', '#1f5fbf'], DS: ['#d4a017', '#6e8bd6', '#7b5ea7', '#2a9d9a'] };
+const COLORS = { GB: ['#c2b84a', '#8bac0f'], GBC: ['#f4c430', '#e3350d', '#3c8d3a'], GBA: ['#e3350d', '#f08030', '#5b3fa8', '#3c8d3a', '#1f5fbf'], DS: ['#d4a017', '#6e8bd6', '#7b5ea7', '#2a9d9a'] };
 function addGame({ rom, name, type }) {
   if (!exists(rom)) throw new Error('Game file not found: ' + rom);
   const info = inspectRom(rom), cfg = readJSON(CONFIG, {}); cfg.games = cfg.games || [];
@@ -101,7 +113,7 @@ function addGame({ rom, name, type }) {
   const nm = String(name || info.suggestedName).trim().slice(0, 40);
   let id = nm.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'game'; while (cfg.games.some(g => g.id === id)) id += '-2';
   const pal = COLORS[info.platform]; const g = { id, name: nm, platform: info.platform, emulator: info.platform === 'DS' ? 'melonds' : 'mgba', rom: path.resolve(rom),
-    tag: t === 'original' ? `${KNOWN[info.code.slice(0, 3)]?.[0] || 'Original game'} · ${info.code}` : t === 'hack' ? 'ROM hack' : `ROM hack · ${info.suggestedName}`,
+    tag: t === 'original' ? `${info.knownName || KNOWN[info.code.slice(0, 3)]?.[0] || 'Original game'} · ${info.code}` : t === 'hack' ? 'ROM hack' : `ROM hack · ${info.suggestedName}`,
     color: pal[cfg.games.length % pal.length], sprite: 'a:' + info.sprite, links: [],
     randomizable: t === 'original' && info.canRandomize, runnable: !(t === 'original' && info.canRandomize), hackProfile: t === 'original' ? null : t };
   cfg.games.push(g); writeJSON(CONFIG, cfg); return g;
@@ -113,7 +125,7 @@ const KEEP_BACKUPS = 60;
 const safeName = s => String(s).replace(/[<>:"/\\|?*]/g, '').trim();
 function saveFiles() {
   const cfg = readJSON(CONFIG, { games: [] }), list = [];
-  const addFor = (label, rom) => { const base = rom.replace(/\.(gba|nds)$/i, ''); for (const ext of ['.sav', '.dsv']) if (fs.existsSync(base + ext)) list.push({ label, file: base + ext }); };
+  const addFor = (label, rom) => { const base = rom.replace(/\.(gba|gbc?|nds)$/i, ''); for (const ext of ['.sav', '.dsv']) if (fs.existsSync(base + ext)) list.push({ label, file: base + ext }); };
   for (const g of cfg.games || []) addFor(g.name, g.rom);
   for (const r of readJSON(RUNS, [])) addFor('Run - ' + r.name, r.rom);
   for (const dir of cfg.extraSaveDirs || []) { if (!fs.existsSync(dir)) continue; for (const f of fs.readdirSync(dir)) if (/\.(sav|dsv)$/i.test(f)) list.push({ label: 'Other', file: path.join(dir, f) }); }
@@ -150,7 +162,7 @@ function createRun({ name, base, options, rules }) {
     if (!g) return reject(new Error('That game can\'t be used for runs'));
     if (!fs.existsSync(g.rom)) return reject(new Error('Base game file not found'));
     const clean = String(name || 'Run').replace(/[^\w \-!]/g, '').trim().slice(0, 40) || 'Run';
-    const id = 'run-' + Date.now().toString(36), ext = g.platform === 'DS' ? 'nds' : 'gba';
+    const id = 'run-' + Date.now().toString(36), ext = path.extname(g.rom).slice(1).toLowerCase() || 'gba';
     fs.mkdirSync(RUNS_DIR, { recursive: true });
     const rom = path.join(RUNS_DIR, `${clean} (${id.slice(4)}).${ext}`);
     const saveRun = (extra = {}) => {
@@ -294,7 +306,7 @@ const server = http.createServer(async (req, res) => {
       const { id } = await readBody(req), runs = readJSON(RUNS, []), rn = runs.find(x => x.id === id);
       if (!rn) return send(res, 404, { error: 'Run not found' });
       const arch = path.join(RUNS_DIR, 'Archive'); fs.mkdirSync(arch, { recursive: true });
-      const base = rn.rom.replace(/\.(gba|nds)$/, '');
+      const base = rn.rom.replace(/\.(gba|gbc?|nds)$/, '');
       try { for (const f of [rn.rom, rn.log, base + '.sav', base + '.dsv']) if (f && fs.existsSync(f)) fs.renameSync(f, path.join(arch, path.basename(f))); }
       catch (e) { if (['EBUSY', 'EPERM'].includes(e.code)) return send(res, 409, { error: 'That run is still open in the emulator. Close the game, then archive it.' }); throw e; }
       writeJSON(RUNS, runs.filter(x => x.id !== id)); return send(res, 200, { ok: true });
