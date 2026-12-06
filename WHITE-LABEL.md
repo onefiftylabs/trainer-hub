@@ -29,7 +29,7 @@ All optional. Leave them out and the hub looks and works as before.
 | `customSkin` | Your own skin, made the default with `defaultSkin`: `{"id","name","desc","mascot","emblem","tag","lead","sub","c":{colors}}`. Copy the color keys from an example below. | |
 | `tileSprites` | Pokémon on each main tile | `{"cards":"blastoise"}` |
 | `parade` | National Dex numbers for the walking parade on the title screen | `[7,8,9]` |
-| `titleHero` | `{"sunglasses":true,"shades":{"x":0.17,"y":0.17,"w":0.56,"rotate":-6}}` puts pixel shades on the first title Pokémon. `x`, `y`, `w` are fractions of the sprite's width and height. | |
+| `titleHero` | `{"sunglasses":true,"shades":{"x":0.17,"y":0.17,"w":0.56,"rotate":-6}}` puts pixel shades on the first title Pokémon. `x`, `y`, `w` are fractions of the sprite's width and height. With shades on, the sprite holds one frame and bobs together with them so they stay on its face; add `"freeze":false` to keep it animated. | |
 | `introMusic` | Music after the opening click: `{"youtube":"<video id>","file":"intro.mp3","title","start","volume"}`. If `app/media/<file>` exists it plays with no video. Otherwise a small YouTube player shows; YouTube requires it to stay visible. Only use audio you have the rights to. | |
 | `introGateText` | Text on the "click to enter" screen (shown when there's intro music or a splash) | `"CLICK TO ENTER"` |
 | `introSplash` | A splash before the title: `{"text","sprite","seconds"}`. The Pokémon drops in, the shades slam on, and the words slam in one at a time. | `{"text":"BIG MAN BLASTOISE","sprite":"blastoise","seconds":5}` |
