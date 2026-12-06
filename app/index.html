@@ -408,6 +408,9 @@ body.embed .screen{border:none;border-radius:0;min-height:100vh}
 #boot.ready #shades{opacity:1;transform:translateY(0) rotate(var(--rot,0deg))}
 body.hero-shades #boot.ready .mon.m1{animation:none}
 #gate[hidden],#musicDock[hidden]{display:none!important}
+@keyframes heroBob{0%,100%{translate:0 0}50%{translate:0 -6px}}
+body.hero-shades .gatehero{animation:heroBob 1.6s ease-in-out infinite}
+body.hero-shades #boot.ready .mon.m1,body.hero-shades #boot.ready #shades{animation:heroBob 1.6s ease-in-out infinite}
 .gatehero{position:relative;display:inline-block}
 #gateShades{position:absolute;display:none;filter:drop-shadow(0 3px 0 #0006);transform:rotate(var(--rot,0deg))}
 #gateShades svg{display:block;width:100%;height:auto}
@@ -1381,8 +1384,8 @@ function askName(){
 async function boot(){
   const B=$('#boot'), dlg=$('#dlg'), msg=$('#bootMsg'); skipBoot=false; pressCb=null;
   B.className=''; dlg.classList.remove('on'); msg.innerHTML=''; setTitleMons();
-  if((BRAND.introMusic?.youtube||BRAND.introMusic?.file)&&!ytPlayer&&!audioEl&&!EMBED){ $('#gateImg').onload=placeGateShades; $('#gateImg').src=sp('a:'+(cust().title[0]||'pikachu')); await enterGate(); await playSplash(); }
-  $('#boot .mon.m1').onload=placeShades;
+  if((BRAND.introMusic?.youtube||BRAND.introMusic?.file)&&!ytPlayer&&!audioEl&&!EMBED){ $('#gateImg').onload=()=>freezeHero($('#gateImg'),placeGateShades); $('#gateImg').src=sp('a:'+(cust().title[0]||'pikachu')); await enterGate(); await playSplash(); }
+  $('#boot .mon.m1').onload=()=>BRAND.titleHero?.sunglasses?freezeHero($('#boot .mon.m1'),placeShades):0;
   await sleep(120);
   B.classList.add('wobble'); let skipped=await waitOrPress(1050);
   B.classList.add('lit'); if(!skipped) skipped=await waitOrPress(420);
@@ -1648,13 +1651,6 @@ function applyBrandExtras(){
   if(BRAND.titleHero?.sunglasses) document.body.classList.add('hero-shades');
 }
 // Pixel "deal with it" shades that drop onto the title-screen hero (the top Pokémon)
-function placeShades_old(){
-  const hero=$('#boot .mon.m1'), sh=$('#shades'), cfg=BRAND.titleHero?.shades||{};
-  if(!hero||!sh||!BRAND.titleHero?.sunglasses||!hero.naturalWidth) return;
-  const w=hero.offsetWidth, h=hero.offsetHeight;
-  sh.style.width=(w*(cfg.w??.5))+'px'; sh.style.left=(hero.offsetLeft-w/2+w*(cfg.x??.25))+'px'; sh.style.top=(hero.offsetTop+h*(cfg.y??.22))+'px';
-  if(cfg.rotate) sh.style.setProperty('--rot',cfg.rotate+'deg');
-}
 function placeShades(){
   const hero=$('#boot .mon.m1'), sh=$('#shades'); if(!hero?.naturalWidth||!BRAND.titleHero?.sunglasses) return;
   positionShades(hero,sh); sh.style.left=(hero.offsetLeft-hero.offsetWidth/2+parseFloat(sh.style.left))+'px'; sh.style.top=(hero.offsetTop+parseFloat(sh.style.top))+'px';
@@ -1681,6 +1677,14 @@ async function startMusic(){
 function musicMute(){ if(audioEl){ audioEl.muted=!audioEl.muted; $('#musicMute').textContent=audioEl.muted?'🔇':'🔊'; return; } if(!ytPlayer) return; if(ytPlayer.isMuted()){ ytPlayer.unMute(); $('#musicMute').textContent='🔊'; } else { ytPlayer.mute(); $('#musicMute').textContent='🔇'; } }
 function musicClose(){ if(audioEl){ audioEl.pause(); audioEl=null; } try{ ytPlayer?.destroy(); }catch{} ytPlayer=null; $('#musicDock').classList.remove('audio-only'); $('#musicDock').hidden=true; $('#musicDock').innerHTML=$('#musicDock').dataset.html; }
 // Shades sit on an image from brand.titleHero.shades: x / y / w are fractions of the image size
+// Draw the sprite's current (first) frame to a canvas and show that still image instead of the animated GIF.
+// Set brand.titleHero.freeze to false to keep the animation (the shades may then drift off the face).
+function freezeHero(img,then){
+  if(!img?.naturalWidth) return;
+  if(BRAND.titleHero?.freeze===false||img.dataset.frozen===img.currentSrc) return then?.();
+  try{ const c=document.createElement('canvas'); c.width=img.naturalWidth; c.height=img.naturalHeight; c.getContext('2d').drawImage(img,0,0);
+    const url=c.toDataURL('image/png'); img.onload=()=>{ img.dataset.frozen=img.currentSrc; then?.(); }; img.src=url; }catch{ then?.(); }
+}
 function positionShades(img,sh,cfg=BRAND.titleHero?.shades||{}){
   if(!img?.naturalWidth||!sh) return; const w=img.offsetWidth, h=img.offsetHeight;
   sh.style.width=(w*(cfg.w??.5))+'px'; sh.style.left=(w*(cfg.x??.25))+'px'; sh.style.top=(h*(cfg.y??.22))+'px';
@@ -1690,7 +1694,7 @@ function positionShades(img,sh,cfg=BRAND.titleHero?.shades||{}){
 async function playSplash(){
   const s=BRAND.introSplash; if(!s?.text||EMBED) return;
   const el=$('#splash'), img=$('#splashImg'), words=s.text.trim().split(/\s+/);
-  img.onload=()=>positionShades(img,$('#splashShades')); img.src=sp('a:'+(s.sprite||cust().title[0]||'pikachu'));
+  img.onload=()=>freezeHero(img,()=>positionShades(img,$('#splashShades'))); img.src=sp('a:'+(s.sprite||cust().title[0]||'pikachu'));
   $('#splashShades').style.display=BRAND.titleHero?.sunglasses?'':'none';
   const t0=1.3, gap=.55;
   $('#splashWords').innerHTML=words.map((w,i)=>`<span style="animation-delay:${t0+i*gap}s">${esc(w)}</span>`).join(' ');
